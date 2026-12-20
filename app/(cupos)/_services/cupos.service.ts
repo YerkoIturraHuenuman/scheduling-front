@@ -1,4 +1,5 @@
 import { http } from '@/services/http-client';
+import type { RespuestaOferta } from '@/utils/respuestas-oferta';
 
 export interface Cupo {
   id: number;
@@ -50,7 +51,6 @@ export const listarCupos = (centroId: string, estado: FiltroEstadoCupo, signal?:
 export const obtenerCandidatos = (cupoId: number, signal?: AbortSignal) =>
   http<CandidatosDeCupo>(`/cupos/${cupoId}/candidatos`, { query: { limite: 10 }, signal });
 
-export type RespuestaOferta = 'pendiente' | 'acepta' | 'rechaza' | 'no_contesta';
 export type RespuestaRegistrable = Exclude<RespuestaOferta, 'pendiente'>;
 
 export interface Oferta {
