@@ -6,6 +6,7 @@ import { useContexto } from '@/hooks/use-contexto';
 import { sumarDias } from '@/utils/fechas';
 import type { EstadoCita } from '@/utils/estados';
 import { obtenerAgenda } from '../../../_services/agenda.service';
+import { useCambiarEstado } from './use-cambiar-estado';
 import { contarPorEstado, filtrarPorEstado, filtrarPorProfesional, opcionesProfesional } from '../../../_utils/agenda';
 
 export function useAgendaPage() {
@@ -14,6 +15,7 @@ export function useAgendaPage() {
   const [profesionalId, setProfesionalId] = useState('todos');
   const [estado, setEstado] = useState<EstadoCita | null>(null);
 
+  const cambio = useCambiarEstado();
   const fecha = fechaElegida ?? hoy ?? '';
 
   const consulta = useQuery({
@@ -52,6 +54,7 @@ export function useAgendaPage() {
     },
     cuposAbiertos: datos?.cuposAbiertos ?? null,
     advertencias: datos?.advertencias ?? [],
+    cambio,
     cargando: consulta.isPending,
     error: consulta.error,
     reintentar: () => void consulta.refetch(),

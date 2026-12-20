@@ -48,3 +48,12 @@ export interface AgendaDelDia {
 
 export const obtenerAgenda = (params: { fecha: string; centroId: string }, signal?: AbortSignal) =>
   http<AgendaDelDia>('/agenda', { query: params, signal });
+
+export interface CambioDeEstado {
+  cita: { id: string; estadoAnterior: EstadoCita; estado: EstadoCita; inicio: string };
+  /** Presente solo si la cancelación liberó un cupo (R2). */
+  cupoLiberado: { id: number; citaId: string; centroId: string; especialidadCodigo: number; inicio: string; fin: string; estado: string } | null;
+}
+
+export const cambiarEstadoCita = (citaId: string, estado: EstadoCita, usuarioId: string) =>
+  http<CambioDeEstado>(`/citas/${encodeURIComponent(citaId)}/estado`, { method: 'PATCH', body: { estado, usuarioId } });
