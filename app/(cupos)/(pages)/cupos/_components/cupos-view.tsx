@@ -10,7 +10,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs } from '@/components/ui/tabs';
 import { fechaCorta, hora } from '@/utils/fechas';
 import { useCuposPage } from '../_hooks/use-cupos-page';
-import { PanelCandidatos } from './panel-candidatos';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { DetalleCupo } from './detalle-cupo';
 import { TarjetaCupo } from './tarjeta-cupo';
 
 const PESTANAS = [
@@ -62,8 +63,28 @@ export function CuposView() {
         titulo={cupoAbierto ? `${cupoAbierto.especialidad.nombre} · ${hora(cupoAbierto.inicio)}` : 'Cupo liberado'}
         descripcion={cupoAbierto ? `${fechaCorta(cupoAbierto.inicio)} · Box ${cupoAbierto.box}` : undefined}
       >
-        <PanelCandidatos datos={c.candidatos.datos} cargando={c.candidatos.cargando} error={c.candidatos.error} onReintentar={c.candidatos.reintentar} />
+        <DetalleCupo
+          candidatos={c.candidatos}
+          ofertas={{
+            lista: c.ofertas.ofertas,
+            pendiente: c.ofertas.pendiente,
+            cargando: c.ofertas.cargando,
+            ofreciendo: c.ofertas.ofreciendo,
+            respondiendo: c.ofertas.respondiendo,
+            ofrecer: c.ofertas.ofrecer,
+            responder: c.ofertas.responder,
+          }}
+        />
       </Sheet>
+      <ConfirmDialog
+        abierto={c.ofertas.aConfirmar !== null}
+        titulo="¿Confirmar que aceptó?"
+        descripcion={`Se agendará a ${c.ofertas.aConfirmar?.pacienteId ?? 'la persona'} en este horario y el cupo quedará recuperado. No se puede deshacer.`}
+        confirmar="Sí, aceptó"
+        cargando={c.ofertas.respondiendo}
+        onConfirmar={c.ofertas.confirmarAceptacion}
+        onCancelar={c.ofertas.descartarAceptacion}
+      />
     </>
   );
 }

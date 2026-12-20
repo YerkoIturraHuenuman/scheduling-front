@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { useContexto } from '@/hooks/use-contexto';
 import { listarCupos, obtenerCandidatos, type FiltroEstadoCupo } from '../../../_services/cupos.service';
 import { ordenarCupos } from '../../../_utils/cupos';
+import { useOfertas } from './use-ofertas';
 
 export function useCuposPage() {
   const { centroId } = useContexto();
@@ -31,6 +32,7 @@ export function useCuposPage() {
     enabled: cupoId !== null,
   });
 
+  const ofertas = useOfertas(cupoId);
   const lista = useMemo(() => ordenarCupos(cupos.data ?? []), [cupos.data]);
 
   return {
@@ -43,6 +45,7 @@ export function useCuposPage() {
     cupoId,
     abrir: (id: number) => router.replace(`${ruta}?cupo=${id}`, { scroll: false }),
     cerrar: () => router.replace(ruta, { scroll: false }),
+    ofertas,
     candidatos: {
       datos: candidatos.data,
       cargando: candidatos.isPending && cupoId !== null,

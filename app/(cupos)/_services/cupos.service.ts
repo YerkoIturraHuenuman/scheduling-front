@@ -49,3 +49,36 @@ export const listarCupos = (centroId: string, estado: FiltroEstadoCupo, signal?:
 
 export const obtenerCandidatos = (cupoId: number, signal?: AbortSignal) =>
   http<CandidatosDeCupo>(`/cupos/${cupoId}/candidatos`, { query: { limite: 10 }, signal });
+
+export type RespuestaOferta = 'pendiente' | 'acepta' | 'rechaza' | 'no_contesta';
+export type RespuestaRegistrable = Exclude<RespuestaOferta, 'pendiente'>;
+
+export interface Oferta {
+  id: number;
+  cupoId: number;
+  orden: number;
+  pacienteId: string;
+  motivo: string;
+  respuesta: RespuestaOferta;
+  ofrecidaEn: string;
+  ofrecidaPor: string;
+  respondidaEn: string | null;
+  respondidaPor: string | null;
+}
+
+export interface RespuestaRegistrada {
+  oferta: Oferta;
+  /** Si rechazó o no contestó (R5): la oferta que se creó para la siguiente persona, o null si ya no quedan. */
+  siguienteOferta: Oferta | null;
+  sinMasCandidatos: boolean;
+  /** Si aceptó: la cita creada en el horario del cupo. */
+  citaCreada: { id: string } | null;
+  cupo: Cupo;
+}
+
+export const listarOfertas = (cupoId: number, signal?: AbortSignal) => http<Oferta[]>(`/cupos/${cupoId}/ofertas`, { signal });
+
+export const ofrecerCupo = (cupoId: number, usuarioId: string) => http<Oferta>(`/cupos/${cupoId}/ofertas`, { method: 'POST', body: { usuarioId } });
+
+export const registrarRespuesta = (ofertaId: number, respuesta: RespuestaRegistrable, usuarioId: string) =>
+  http<RespuestaRegistrada>(`/ofertas/${ofertaId}/respuesta`, { method: 'POST', body: { respuesta, usuarioId } });
