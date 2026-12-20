@@ -2,6 +2,7 @@
 
 import { CalendarX2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -74,12 +75,22 @@ export function AgendaView() {
           ) : (
             <div className="anim-fade grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
               {a.boxes.map((b) => (
-                <TarjetaBox key={b.box} box={b} />
+                <TarjetaBox key={b.box} box={b} accionesDe={a.cambio.accionesDe} estaOcupada={a.cambio.estaEnProceso} onAccion={a.cambio.elegir} />
               ))}
             </div>
           )}
         </>
       )}
+      <ConfirmDialog
+        abierto={a.cambio.dialogoAbierto}
+        titulo={a.cambio.dialogo.titulo}
+        descripcion={a.cambio.dialogo.descripcion}
+        confirmar={a.cambio.dialogo.confirmar}
+        peligro
+        cargando={a.cambio.enviando}
+        onConfirmar={a.cambio.confirmar}
+        onCancelar={a.cambio.descartar}
+      />
     </>
   );
 }

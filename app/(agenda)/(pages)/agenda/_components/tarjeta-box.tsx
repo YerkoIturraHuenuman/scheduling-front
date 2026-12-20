@@ -1,9 +1,18 @@
 import { Card } from '@/components/ui/card';
-import type { BoxAgenda } from '../../../_services/agenda.service';
+import type { BoxAgenda, CitaAgenda } from '../../../_services/agenda.service';
 import { nombreProfesional } from '../../../_utils/agenda';
+import type { AccionCita } from '../../../_utils/transiciones';
+import type { EstadoCita } from '@/utils/estados';
 import { FilaCita } from './fila-cita';
 
-export function TarjetaBox({ box }: { box: BoxAgenda }) {
+interface Props {
+  box: BoxAgenda;
+  accionesDe: (estado: EstadoCita) => AccionCita[];
+  estaOcupada: (citaId: string) => boolean;
+  onAccion: (cita: CitaAgenda, accion: AccionCita) => void;
+}
+
+export function TarjetaBox({ box, accionesDe, estaOcupada, onAccion }: Props) {
   return (
     <Card className="overflow-hidden">
       <header className="flex items-center gap-3 border-b border-line bg-surface-2 px-4 py-3">
@@ -16,7 +25,7 @@ export function TarjetaBox({ box }: { box: BoxAgenda }) {
       </header>
       <ul className="divide-y divide-line">
         {box.citas.map((c) => (
-          <FilaCita key={c.id} cita={c} />
+          <FilaCita key={c.id} cita={c} acciones={accionesDe(c.estado)} ocupada={estaOcupada(c.id)} onAccion={(a) => onAccion(c, a)} />
         ))}
       </ul>
     </Card>

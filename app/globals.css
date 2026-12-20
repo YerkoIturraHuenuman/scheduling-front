@@ -135,3 +135,6 @@ body {
   .sheet-content[data-state], .pop-content[data-state] { animation-duration: 1ms; }
   .skeleton { animation: none; }
 }
+
+.dialog-content[data-state='open'] { animation: fade-in 160ms ease-out both; }
+.dialog-content[data-state='closed'] { animation: fade-out 100ms ease-out both; }
