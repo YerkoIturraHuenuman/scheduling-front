@@ -1,7 +1,8 @@
 import { Badge } from '@/components/ui/badge';
 import { fechaHora } from '@/utils/fechas';
+import { ETIQUETA_RESPUESTA, TONO_RESPUESTA } from '@/utils/respuestas-oferta';
 import type { Oferta } from '../../../_services/cupos.service';
-import { ETIQUETA_RESPUESTA, TONO_RESPUESTA } from '../../../_utils/ofertas';
+
 
 /** Cada oferta queda registrada y no se puede borrar ni editar (R5): aquí solo se lee. */
 export function HistorialOfertas({ ofertas }: { ofertas: Oferta[] }) {

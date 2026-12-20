@@ -1,19 +1,4 @@
-import type { Tono } from '@/utils/estados';
-import type { Oferta, RespuestaOferta, RespuestaRegistrada } from '../_services/cupos.service';
-
-export const ETIQUETA_RESPUESTA: Record<RespuestaOferta, string> = {
-  pendiente: 'Esperando respuesta',
-  acepta: 'Aceptó',
-  rechaza: 'Rechazó',
-  no_contesta: 'No contestó',
-};
-
-export const TONO_RESPUESTA: Record<RespuestaOferta, Tono> = {
-  pendiente: 'info',
-  acepta: 'ok',
-  rechaza: 'warn',
-  no_contesta: 'neutro',
-};
+import type { Oferta, RespuestaRegistrada } from '../_services/cupos.service';
 
 export const ofertaPendiente = (ofertas: Oferta[]): Oferta | undefined => ofertas.find((o) => o.respuesta === 'pendiente');
 
