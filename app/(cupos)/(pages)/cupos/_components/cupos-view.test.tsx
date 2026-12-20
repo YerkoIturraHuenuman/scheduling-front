@@ -1,8 +1,11 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderConProveedores, simularBff } from '@/test/render';
 import { CuposView } from './cupos-view';
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const navegacion = vi.hoisted(() => ({ cupo: null as string | null, replace: vi.fn() }));
 
@@ -77,5 +80,110 @@ describe('H3 · a quién ofrecer un cupo liberado', () => {
     simularBff({ '/cupos?': () => ({ body: [] }) });
     renderConProveedores(<CuposView />);
     expect(await screen.findByText('No hay cupos por ofrecer')).toBeInTheDocument();
+  });
+});
+
+const oferta = (id: number, orden: number, pacienteId: string, respuesta: string) => ({
+  id, cupoId: 7, orden, pacienteId, motivo: '', respuesta, ofrecidaEn: '2026-12-16T12:00:00', ofrecidaPor: 'USR-01',
+  respondidaEn: respuesta === 'pendiente' ? null : '2026-12-16T12:05:00', respondidaPor: respuesta === 'pendiente' ? null : 'USR-01',
+});
+
+describe('H4 · ofrecer y registrar la respuesta', () => {
+  const posts = (llamadas: ReturnType<typeof simularBff>) => llamadas.filter((l) => l.init?.method === 'POST');
+
+  beforeEach(() => {
+    navegacion.cupo = '7';
+    vi.mocked(toast.success).mockClear();
+    vi.mocked(toast.error).mockClear();
+  });
+
+  it('sin oferta en curso propone ofrecer a la primera y lo registra a nombre de quien actúa', async () => {
+    const llamadas = simularBff({
+      '/cupos/7/candidatos': () => ({ body: CANDIDATOS }),
+      '/cupos/7/ofertas': (init) => (init?.method === 'POST' ? { status: 201, body: oferta(1, 1, 'PAC-022', 'pendiente') } : { body: [] }),
+      '/cupos?': () => ({ body: [cupo(7)] }),
+    });
+    renderConProveedores(<CuposView />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Ofrecer a PAC-022' }));
+    await waitFor(() => expect(posts(llamadas)).toHaveLength(1));
+    expect(JSON.parse(String(posts(llamadas)[0].init?.body))).toEqual({ usuarioId: 'USR-01' });
+    expect(toast.success).toHaveBeenCalledWith('Cupo ofrecido a PAC-022.', expect.anything());
+  });
+
+  it('con una oferta en curso muestra a quién se esperó y las tres respuestas', async () => {
+    simularBff({
+      '/cupos/7/candidatos': () => ({ body: CANDIDATOS }),
+      '/cupos/7/ofertas': () => ({ body: [oferta(1, 1, 'PAC-022', 'pendiente')] }),
+      '/cupos?': () => ({ body: [cupo(7)] }),
+    });
+    renderConProveedores(<CuposView />);
+    const bloque = await screen.findByRole('region', { name: 'Oferta en curso' });
+    expect(within(bloque).getByText('PAC-022')).toBeInTheDocument();
+    for (const nombre of ['Aceptó', 'Rechazó', 'No contestó']) expect(within(bloque).getByRole('button', { name: nombre })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ofrecer a/ })).not.toBeInTheDocument();
+  });
+
+  it('CA2: al rechazar se registra y se informa que pasó a la siguiente persona', async () => {
+    const llamadas = simularBff({
+      '/cupos/7/candidatos': () => ({ body: CANDIDATOS }),
+      '/cupos/7/ofertas': () => ({ body: [oferta(1, 1, 'PAC-022', 'pendiente')] }),
+      '/ofertas/1/respuesta': () => ({ body: { oferta: oferta(1, 1, 'PAC-022', 'rechaza'), siguienteOferta: oferta(2, 2, 'PAC-014', 'pendiente'), sinMasCandidatos: false, citaCreada: null, cupo: cupo(7) } }),
+      '/cupos?': () => ({ body: [cupo(7)] }),
+    });
+    renderConProveedores(<CuposView />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechazó' }));
+    await waitFor(() => expect(posts(llamadas)).toHaveLength(1));
+    expect(JSON.parse(String(posts(llamadas)[0].init?.body))).toEqual({ respuesta: 'rechaza', usuarioId: 'USR-01' });
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('PAC-022 rechazó.', { description: expect.stringContaining('PAC-014') }));
+  });
+
+  it('«Aceptó» pide confirmar antes de agendar y «Volver» no envía nada', async () => {
+    const llamadas = simularBff({
+      '/cupos/7/candidatos': () => ({ body: CANDIDATOS }),
+      '/cupos/7/ofertas': () => ({ body: [oferta(1, 1, 'PAC-022', 'pendiente')] }),
+      '/cupos?': () => ({ body: [cupo(7)] }),
+    });
+    renderConProveedores(<CuposView />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Aceptó' }));
+    expect(await screen.findByText('¿Confirmar que aceptó?')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(posts(llamadas)).toHaveLength(0);
+  });
+
+  it('el historial muestra cada oferta con su respuesta y quién la registró (R5)', async () => {
+    simularBff({
+      '/cupos/7/candidatos': () => ({ body: CANDIDATOS }),
+      '/cupos/7/ofertas': () => ({ body: [oferta(1, 1, 'PAC-022', 'rechaza'), oferta(2, 2, 'PAC-014', 'pendiente')] }),
+      '/cupos?': () => ({ body: [cupo(7)] }),
+    });
+    renderConProveedores(<CuposView />);
+    const titulo = await screen.findByRole('heading', { name: 'Historial de ofertas' });
+    const seccion = titulo.closest('section') as HTMLElement;
+    expect(await within(seccion).findByText('Rechazó')).toBeInTheDocument();
+    expect(within(seccion).getByText('Esperando respuesta')).toBeInTheDocument();
+    expect(within(seccion).getByText(/respondida .* por USR-01/)).toBeInTheDocument();
+    expect(within(seccion).queryByRole('button')).not.toBeInTheDocument(); // sin borrar ni editar
+  });
+
+  it('un cupo recuperado no ofrece acciones', async () => {
+    simularBff({
+      '/cupos/7/candidatos': () => ({ body: { ...CANDIDATOS, cupo: cupo(7, { estado: 'recuperado', vigente: false }) } }),
+      '/cupos/7/ofertas': () => ({ body: [oferta(1, 1, 'PAC-022', 'acepta')] }),
+      '/cupos?': () => ({ body: [cupo(7, { estado: 'recuperado', vigente: false })] }),
+    });
+    renderConProveedores(<CuposView />);
+    expect(await screen.findByText(/ya fue recuperado/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ofrecer a/ })).not.toBeInTheDocument();
+  });
+
+  it('si el servidor rechaza la acción muestra su mensaje', async () => {
+    simularBff({
+      '/cupos/7/candidatos': () => ({ body: CANDIDATOS }),
+      '/cupos/7/ofertas': (init) => (init?.method === 'POST' ? { status: 409, body: { code: 'CUPO_NO_DISPONIBLE', message: 'Este cupo ya fue recuperado.' } } : { body: [] }),
+      '/cupos?': () => ({ body: [cupo(7)] }),
+    });
+    renderConProveedores(<CuposView />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Ofrecer a PAC-022' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Este cupo ya fue recuperado.'));
   });
 });
