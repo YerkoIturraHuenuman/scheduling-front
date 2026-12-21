@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { shortDate, time } from '@/utils/dates';
-import type { Slot } from '../../../_services/slots.service';
+import type { Slot } from '../../../_types/slots.types';
 import { isOpenSituation, slotSituation, offersText } from '../../../_utils/slots';
 import { SITUATION_LABEL, SITUATION_TONE } from '../../../_constants/slots.constants';
 

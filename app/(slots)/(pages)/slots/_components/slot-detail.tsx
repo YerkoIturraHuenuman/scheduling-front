@@ -1,6 +1,6 @@
 import { ErrorState } from '@/components/ui/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { SlotCandidates, Offer, RecordableResponse } from '../../../_services/slots.service';
+import type { SlotCandidates, Offer, RecordableResponse } from '../../../_types/slots.types';
 import { SLOT_UNAVAILABLE_MESSAGE } from '../../../_constants/slots.constants';
 import { OfferBlock } from './offer-block';
 import { OffersHistory, OffersHistorySkeleton } from './offers-history';

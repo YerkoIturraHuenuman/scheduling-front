@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { hours } from '@/utils/dates';
-import type { DashboardSummary } from '../../../_services/dashboard.service';
+import type { DashboardSummary } from '../../../_types/dashboard.types';
 
 interface Props {
   item: DashboardSummary['lostByReason'][number];

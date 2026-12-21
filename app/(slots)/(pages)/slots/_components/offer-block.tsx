@@ -2,7 +2,7 @@ import { CircleCheck, Hourglass, PhoneOff, Send, ThumbsDown } from 'lucide-react
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { dateTime } from '@/utils/dates';
-import type { Slot, Offer, RecordableResponse } from '../../../_services/slots.service';
+import type { Slot, Offer, RecordableResponse } from '../../../_types/slots.types';
 import { slotSituation } from '../../../_utils/slots';
 
 interface Props {

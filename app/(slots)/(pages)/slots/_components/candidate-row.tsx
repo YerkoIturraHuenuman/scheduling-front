@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { dayMonthYear } from '@/utils/dates';
-import type { Candidate } from '../../../_services/slots.service';
+import type { Candidate } from '../../../_types/slots.types';
 import { PRIORITY_LABEL, PRIORITY_TONE } from '../../../_constants/slots.constants';
 
 export function CandidateRow({ candidate }: { candidate: Candidate }) {

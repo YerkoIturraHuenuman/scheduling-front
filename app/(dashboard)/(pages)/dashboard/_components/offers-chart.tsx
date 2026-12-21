@@ -4,7 +4,7 @@ import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } fro
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { percentage } from '@/utils/dates';
-import type { DashboardSummary } from '../../../_services/dashboard.service';
+import type { DashboardSummary } from '../../../_types/dashboard.types';
 import { offersData } from '../../../_utils/dashboard';
 import { COLOR } from '../_constants/offers-chart.constants';
 

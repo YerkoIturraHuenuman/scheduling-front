@@ -1,5 +1,5 @@
 import { BASE_URL, NETWORK_ERROR_MESSAGE } from '../constants/http-client.constants';
-import { getAuthToken, notifyUnauthorized } from './auth-token';
+import { getAuthToken, notifyUnauthorized } from '@/utils/auth-token';
 
 export class ApiError extends Error {
   constructor(

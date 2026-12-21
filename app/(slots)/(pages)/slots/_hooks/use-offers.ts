@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { useAppContext } from '@/hooks/use-app-context';
 import { useNotify } from '@/hooks/use-notify';
 import { ApiError } from '@/services/http-client';
-import { listOffers, offerSlot, recordResponse, type Offer, type RecordableResponse } from '../../../_services/slots.service';
+import { listOffers, offerSlot, recordResponse } from '../../../_services/slots.service';
+import type { Offer, RecordableResponse } from '../../../_types/slots.types';
 import { responseMessage, pendingOffer } from '../../../_utils/offers';
 
 export function useOffers(slotId: number | null) {

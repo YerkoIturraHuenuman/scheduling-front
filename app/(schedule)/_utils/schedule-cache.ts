@@ -1,6 +1,6 @@
 import type { InfiniteData } from '@tanstack/react-query';
 import type { AppointmentStatus } from '@/utils/statuses';
-import type { DailySchedule } from '../_services/schedule.service';
+import type { DailySchedule } from '../_types/schedule.types';
 
 export type SchedulePages = InfiniteData<DailySchedule, string | undefined>;
 
@@ -15,7 +15,7 @@ export function applyStatusToSchedulePages(
   let previousStatus: AppointmentStatus | null = null;
   for (const page of data.pages) {
     for (const room of page.rooms) {
-      const found = room.appointments.find((c) => c.id === appointmentId);
+      const found = room.appointments.find((appointment) => appointment.id === appointmentId);
       if (found) {
         previousStatus = found.status;
         break;
@@ -29,11 +29,11 @@ export function applyStatusToSchedulePages(
     const rooms = page.rooms
       .map((room) => {
         let changed = false;
-        const appointments = room.appointments.flatMap((c) => {
-          if (c.id !== appointmentId) return [c];
+        const appointments = room.appointments.flatMap((appointment) => {
+          if (appointment.id !== appointmentId) return [appointment];
           changed = true;
           if (statusFilter && statusFilter !== nextStatus) return [];
-          return [{ ...c, status: nextStatus }];
+          return [{ ...appointment, status: nextStatus }];
         });
         return changed ? { ...room, appointments } : room;
       })

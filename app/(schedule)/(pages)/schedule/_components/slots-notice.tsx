@@ -1,7 +1,7 @@
 import { ArrowRight, Ticket } from 'lucide-react';
 import Link from 'next/link';
 import { time } from '@/utils/dates';
-import type { OpenSlot } from '../../../_services/schedule.service';
+import type { OpenSlot } from '../../../_types/schedule.types';
 
 export function SlotsNotice({ slots }: { slots: OpenSlot[] }) {
   const list = slots.slice(0, 3);

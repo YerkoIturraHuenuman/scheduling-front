@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs } from '@/components/ui/tabs';
 import { useRemindersPage } from '../_hooks/use-reminders-page';
 import { DELIVERY_OPTIONS, REMINDERS_SEARCH_PLACEHOLDER } from '../../../_constants/reminders.constants';
-import type { Reminder } from '../../../_services/reminders.service';
+import type { Reminder } from '../../../_types/reminders.types';
 import { ReminderRow, ReminderRowSkeleton } from './reminder-row';
 
 export function RemindersView() {

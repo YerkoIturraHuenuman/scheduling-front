@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { createSession } from '@/services/auth.service';
-import { setUnauthorizedHandler } from '@/services/auth-token';
+import { setUnauthorizedHandler } from '@/utils/auth-token';
 import { getAppContext } from '@/services/catalogs.service';
 import { withoutFictionalSuffix } from '@/utils/text';
 import { useSession } from './use-session';

@@ -9,7 +9,8 @@ import { ApiError } from '@/services/http-client';
 import { type AppointmentStatus } from '@/utils/statuses';
 import { STATUS_LABEL } from '@/constants/statuses.constants';
 import { time } from '@/utils/dates';
-import { changeAppointmentStatus, type ScheduleAppointment } from '../../../_services/schedule.service';
+import { changeAppointmentStatus } from '../../../_services/schedule.service';
+import type { ScheduleAppointment } from '../../../_types/schedule.types';
 import { applyStatusToSchedulePages, type SchedulePages } from '../../../_utils/schedule-cache';
 import type { AppointmentAction } from '../../../_utils/transitions';
 

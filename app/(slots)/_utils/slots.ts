@@ -1,4 +1,4 @@
-import type { Slot } from '../_services/slots.service';
+import type { Slot } from '../_types/slots.types';
 
 export type SlotSituation = 'offerable' | 'in_progress' | 'recovered' | 'expired';
 
