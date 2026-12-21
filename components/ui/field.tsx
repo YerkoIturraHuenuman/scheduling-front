@@ -1,19 +1,18 @@
 import type { ReactNode } from 'react';
 
 interface Props {
-  etiqueta: string;
+  label: string;
   htmlFor: string;
   error?: string;
-  ayuda?: string;
+  help?: string;
   children: ReactNode;
 }
 
-/** Etiqueta visible + control + error junto al campo. */
-export function Field({ etiqueta, htmlFor, error, ayuda, children }: Props) {
+export function Field({ label, htmlFor, error, help, children }: Props) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={htmlFor} className="text-[0.8125rem] font-medium text-ink-2">
-        {etiqueta}
+        {label}
       </label>
       {children}
       {error ? (
@@ -21,7 +20,7 @@ export function Field({ etiqueta, htmlFor, error, ayuda, children }: Props) {
           {error}
         </p>
       ) : (
-        ayuda && <p className="text-xs text-ink-3">{ayuda}</p>
+        help && <p className="text-xs text-ink-3">{help}</p>
       )}
     </div>
   );

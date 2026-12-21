@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   output: 'standalone',
   reactStrictMode: true,
+  reactCompiler: true,
   poweredByHeader: false,
   experimental: { optimizePackageImports: ['lucide-react', 'date-fns', 'motion'] },
   async headers() {

@@ -1,0 +1,24 @@
+{
+  "name": "scheduling-front-cover-video",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Remotion source of the looping cover video shown next to the sign-in form.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:webm": "remotion render src/index.ts CoverLoop ../public/videos/cover-loop.webm --codec=vp9 --crf=34",
+    "render:mp4": "remotion render src/index.ts CoverLoop ../public/videos/cover-loop.mp4 --codec=h264 --crf=24",
+    "render:poster": "remotion still src/index.ts CoverLoop ../public/videos/cover-poster.jpg --frame=60 --image-format=jpeg --jpeg-quality=85",
+    "render": "pnpm render:webm && pnpm render:mp4 && pnpm render:poster"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  }
+}

@@ -9,41 +9,41 @@ import { ErrorState } from './error-state';
 import { Field } from './field';
 
 describe('componentes globales', () => {
-  it('Button llama a onClick y se bloquea mientras carga', async () => {
+  it('Button calls onClick and is blocked while loading', async () => {
     const onClick = vi.fn();
-    const { rerender } = render(<Button onClick={onClick}>Guardar</Button>);
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    const { rerender } = render(<Button onClick={onClick}>Save</Button>);
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(onClick).toHaveBeenCalledTimes(1);
 
-    rerender(<Button onClick={onClick} cargando>Guardar</Button>);
-    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
+    rerender(<Button onClick={onClick} loading>Save</Button>);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
-  it('Field muestra el error junto al campo con rol de alerta', () => {
+  it('Field shows the error next to the field with an alert role', () => {
     render(
-      <Field etiqueta="Fecha" htmlFor="f" error="Formato inválido">
+      <Field label="Date" htmlFor="f" error="Invalid format">
         <input id="f" />
       </Field>,
     );
-    expect(screen.getByLabelText('Fecha')).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('Formato inválido');
+    expect(screen.getByLabelText('Date')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid format');
   });
 
-  it('EmptyState explica y ofrece una acción', () => {
-    render(<EmptyState icono={Inbox} titulo="Sin cupos" descripcion="Cuando se libere uno aparecerá aquí." accion={<button>Ver agenda</button>} />);
-    expect(screen.getByRole('heading', { name: 'Sin cupos' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ver agenda' })).toBeInTheDocument();
+  it('EmptyState explains and offers an action', () => {
+    render(<EmptyState icon={Inbox} title="No slots" description="When one is released it will appear here." action={<button>View schedule</button>} />);
+    expect(screen.getByRole('heading', { name: 'No slots' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View schedule' })).toBeInTheDocument();
   });
 
-  it('ErrorState permite reintentar', async () => {
-    const onReintentar = vi.fn();
-    render(<ErrorState mensaje="Falló" onReintentar={onReintentar} />);
+  it('ErrorState allows retrying', async () => {
+    const onRetry = vi.fn();
+    render(<ErrorState message="Failed" onRetry={onRetry} />);
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(onReintentar).toHaveBeenCalled();
+    expect(onRetry).toHaveBeenCalled();
   });
 
-  it('Badge muestra el texto del estado (el color no es el único canal)', () => {
-    render(<Badge tono="warn">No asistió</Badge>);
-    expect(screen.getByText('No asistió')).toBeInTheDocument();
+  it('Badge shows the status text (color is not the only channel)', () => {
+    render(<Badge tone="warn">No-show</Badge>);
+    expect(screen.getByText('No-show')).toBeInTheDocument();
   });
 });
