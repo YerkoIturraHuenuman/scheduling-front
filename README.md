@@ -10,7 +10,6 @@ Next.js (App Router) + Tailwind 4. **Solo habla con `scheduling-bff`**; no conoc
 pnpm install
 cp .env.example .env
 pnpm dev
-pnpm test
 pnpm build
 ```
 
@@ -53,10 +52,6 @@ Reglas que se respetan: ningún `.tsx` tiene estado ni llama a servicios (lo hac
 - **Estado de servidor con TanStack Query**: cada lectura se refresca sola y cada acción invalida lo que cambia.
 - **El cupo abierto vive en la URL**, para poder compartir el enlace.
 - **Marca genérica**: el logotipo es propio y neutro; no replica ninguna marca institucional.
-
-## Pruebas
-
-Vitest + Testing Library con el BFF simulado por ruta. Cubren los criterios de aceptación visibles en pantalla.
 
 ## Video de portada
 
