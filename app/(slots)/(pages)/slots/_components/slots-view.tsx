@@ -13,7 +13,7 @@ import { useSlotsPage } from '../_hooks/use-slots-page';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { SlotDetail } from './slot-detail';
 import { SlotCard, SlotCardSkeleton } from './slot-card';
-import { TABS } from '../_constants/slots-view.constants';
+import { TABS } from '../../../_constants/slots-view.constants';
 
 export function SlotsView() {
   const c = useSlotsPage();
