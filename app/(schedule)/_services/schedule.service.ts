@@ -15,5 +15,5 @@ export const getSchedule = (params: ScheduleQuery, signal?: AbortSignal) =>
     signal,
   });
 
-export const changeAppointmentStatus = (appointmentId: string, status: AppointmentStatus) =>
-  http<StatusChange>(`/appointments/${encodeURIComponent(appointmentId)}/status`, { method: 'PATCH', body: { status } });
+export const changeAppointmentStatus = (appointmentId: string, status: AppointmentStatus, token?: string | null) =>
+  http<StatusChange>(`/appointments/${encodeURIComponent(appointmentId)}/status`, { method: 'PATCH', body: { status }, token });

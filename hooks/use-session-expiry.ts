@@ -3,7 +3,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { RESUME_EVENTS, SESSION_TICK_MS, SESSION_WARNING_SECONDS } from '@/constants/session-expiry.constants';
-import { refreshSession } from '@/services/auth.service';
+import { refreshSessionAction } from '@/actions/auth.actions';
+import { getAuthToken } from '@/utils/auth-token';
+import { unwrap } from '@/utils/action-result';
 import { secondsLeft } from '@/utils/session';
 import { useSession } from './use-session';
 
@@ -12,7 +14,7 @@ export function useSessionExpiry(exit: () => void) {
   const [now, setNow] = useState(() => Date.now());
 
   const renewal = useMutation({
-    mutationFn: refreshSession,
+    mutationFn: async () => unwrap(await refreshSessionAction(getAuthToken())),
     onSuccess: (session) => renew(session.token, session.expiresIn),
   });
 

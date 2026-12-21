@@ -5,7 +5,10 @@ import { useState } from 'react';
 import { useAppContext } from '@/hooks/use-app-context';
 import { useNotify } from '@/hooks/use-notify';
 import { ApiError } from '@/services/http-client';
-import { listOffers, offerSlot, recordResponse } from '../../../_services/slots.service';
+import { offerSlotAction, recordResponseAction } from '../../../_actions/slots.actions';
+import { listOffers } from '../../../_services/slots.service';
+import { getAuthToken } from '@/utils/auth-token';
+import { unwrap } from '@/utils/action-result';
 import type { Offer, RecordableResponse } from '../../../_types/slots.types';
 import { responseMessage, pendingOffer } from '../../../_utils/offers';
 
@@ -36,7 +39,7 @@ export function useOffers(slotId: number | null) {
   };
 
   const offer = useMutation({
-    mutationFn: () => offerSlot(slotId!),
+    mutationFn: async () => unwrap(await offerSlotAction(getAuthToken(), slotId!)),
     onSuccess: (o) => {
       notify.success(`Cupo ofrecido a ${o.patientId}.`, { description: 'Registra su respuesta cuando la tengas.' });
       refresh();
@@ -46,7 +49,7 @@ export function useOffers(slotId: number | null) {
   });
 
   const respond = useMutation({
-    mutationFn: ({ offer, response }: { offer: Offer; response: RecordableResponse }) => recordResponse(offer.id, response),
+    mutationFn: async ({ offer, response }: { offer: Offer; response: RecordableResponse }) => unwrap(await recordResponseAction(getAuthToken(), offer.id, response)),
     onSuccess: (r) => {
       const { title, detail } = responseMessage(r);
       notify.success(title, { description: detail });

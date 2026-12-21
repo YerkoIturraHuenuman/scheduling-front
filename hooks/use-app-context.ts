@@ -3,7 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { createSession } from '@/services/auth.service';
+import { createSessionAction } from '@/actions/auth.actions';
+import { unwrap } from '@/utils/action-result';
 import { setUnauthorizedHandler } from '@/utils/auth-token';
 import { getAppContext } from '@/services/catalogs.service';
 import { withoutFictionalSuffix } from '@/utils/text';
@@ -35,7 +36,7 @@ export function useAppContext() {
   });
 
   const login = useMutation({
-    mutationFn: ({ code }: { code: string }) => createSession(code),
+    mutationFn: async ({ code }: { code: string }) => unwrap(await createSessionAction(code)),
     onSuccess: (session) => {
       queryClient.clear();
       signIn(session.token, session.user, session.expiresIn);
