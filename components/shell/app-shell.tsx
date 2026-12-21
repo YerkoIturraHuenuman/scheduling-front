@@ -17,19 +17,19 @@ import { UserPicker } from './user-picker';
 import { UserSwitcher } from './user-switcher';
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const s = useShell();
+  const shell = useShell();
   const now = useServerNow();
-  useLiveChanges(s.user?.id);
-  const expiry = useSessionExpiry(s.signOut);
+  useLiveChanges(shell.user?.id);
+  const expiry = useSessionExpiry(shell.signOut);
 
-  if (s.status === 'loading') {
+  if (shell.status === 'loading') {
     return (
       <div className="grid min-h-dvh place-items-center">
         <Skeleton className="h-12 w-64" />
       </div>
     );
   }
-  if (s.status === 'choose' || !s.user) return <UserPicker onSignIn={s.signIn} pending={s.signingIn} error={s.signInMessage} />;
+  if (shell.status === 'choose' || !shell.user) return <UserPicker onSignIn={shell.signIn} pending={shell.signingIn} error={shell.signInMessage} />;
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_1fr]">
@@ -39,11 +39,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p className="text-xs text-ink-3">Agenda Ambulatoria</p>
         </div>
         <nav aria-label="Main" className="flex flex-col gap-1">
-          {s.navigation.map((item) => (
+          {shell.navigation.map((item) => (
             <NavLink key={item.href} item={item} />
           ))}
         </nav>
-        <p className="mt-auto px-2 text-xs text-ink-3">{s.center?.name}</p>
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -51,7 +50,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-3 lg:hidden">
             <Logo className="h-7 w-auto" />
           </div>
-          <p className="hidden min-w-0 flex-1 truncate text-sm text-ink-2 lg:block">{s.center?.name}</p>
           <div className="ml-auto flex shrink-0 items-center gap-3">
             {now && (
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink-2" title="Hora del sistema">
@@ -59,16 +57,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Hoy {clockDate(now)} · {clockTime(now)}
               </span>
             )}
-            <UserSwitcher current={s.user} onExit={s.signOut} />
+            <UserSwitcher current={shell.user} onExit={shell.signOut} />
           </div>
         </header>
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto border-b border-line bg-surface px-3 py-2 lg:hidden">
-          {s.navigation.map((item) => (
+          {shell.navigation.map((item) => (
             <NavLink key={item.href} item={item} compact />
           ))}
         </nav>
         <main id="content" className="mx-auto w-full max-w-[84rem] flex-1 px-4 py-6 sm:px-8 sm:py-8">
-          {s.contextFailed ? <ErrorState message={s.messageError} onRetry={s.retry} /> : s.contextPending ? <Skeleton className="h-12 w-64" /> : children}
+          {shell.contextFailed ? <ErrorState message={shell.messageError} onRetry={shell.retry} /> : shell.contextPending ? <Skeleton className="h-12 w-64" /> : children}
         </main>
       </div>
       <NotificationCenter />
@@ -78,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         renewing={expiry.renewing}
         failed={expiry.renewFailed}
         onRenew={expiry.renew}
-        onExit={s.signOut}
+        onExit={shell.signOut}
       />
     </div>
   );

@@ -9,6 +9,8 @@ export const getSchedule = (params: ScheduleQuery, signal?: AbortSignal) =>
       centerId: params.centerId,
       professionalId: params.professionalId,
       status: params.status,
+      riskOnly: params.riskOnly || undefined,
+      hour: params.hour,
       cursor: params.cursor,
       limit: params.limit,
     },

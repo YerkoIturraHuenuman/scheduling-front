@@ -9,13 +9,14 @@ import { SITUATION_LABEL, SITUATION_TONE } from '../../../_constants/slots.const
 
 interface Props {
   slot: Slot;
+  centerName?: string;
   onOpen: (id: number) => void;
 }
 
-export function SlotCard({ slot, onOpen }: Props) {
+export function SlotCard({ slot, centerName, onOpen }: Props) {
   const situation = slotSituation(slot);
   return (
-    <Card className="transition-[border-color,transform] duration-150 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-brand-300">
+    <Card className="flex transition-[border-color,transform] duration-150 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-brand-300">
       <button
         type="button"
         onClick={() => onOpen(slot.id)}
@@ -33,8 +34,9 @@ export function SlotCard({ slot, onOpen }: Props) {
         </div>
         <p className="text-sm text-ink-3">
           {slot.professional.name.replace(/\s*\(.*\)\s*$/, '')} · Box {slot.room}
+          {centerName && ` · ${centerName}`}
         </p>
-        <div className="flex items-center justify-between border-t border-line pt-3 text-sm">
+        <div className="mt-auto flex items-center justify-between border-t border-line pt-3 text-sm">
           <span className="text-ink-2">{offersText(slot.offers.total)}</span>
           <span className="inline-flex items-center gap-1.5 font-medium text-brand-700">
             {isOpenSituation(situation) ? 'Ver candidatos' : 'Ver detalle'}

@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useRetained } from '@/hooks/use-retained';
 
 interface Props {
   open: boolean;
@@ -8,12 +9,13 @@ interface Props {
   title: string;
   description?: string;
   children: ReactNode;
-  pie?: ReactNode;
+  footer?: ReactNode;
 }
 
-export function Sheet({ open, onClose, title, description, children, pie }: Props) {
+export function Sheet({ open, onClose, ...content }: Props) {
+  const { title, description, children, footer } = useRetained(content, open);
   return (
-    <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
+    <Dialog.Root open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="sheet-overlay fixed inset-0 z-40 bg-brand-900/35" />
         <Dialog.Content
@@ -37,7 +39,7 @@ export function Sheet({ open, onClose, title, description, children, pie }: Prop
             </Dialog.Close>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
-          {pie && <div className="border-t border-line bg-surface-2 px-6 py-4">{pie}</div>}
+          {footer && <div className="border-t border-line bg-surface-2 px-6 py-4">{footer}</div>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

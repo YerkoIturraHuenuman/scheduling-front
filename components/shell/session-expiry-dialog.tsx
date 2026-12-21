@@ -1,4 +1,5 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
+import { useRetained } from '@/hooks/use-retained';
 import { countdown } from '@/utils/session';
 import { Button } from '../ui/button';
 
@@ -11,13 +12,14 @@ interface Props {
   onExit: () => void;
 }
 
-export function SessionExpiryDialog({ open, remaining, renewing, failed, onRenew, onExit }: Props) {
+export function SessionExpiryDialog({ open, onRenew, onExit, ...state }: Props) {
+  const { remaining, renewing, failed } = useRetained(state, open);
   return (
     <AlertDialog.Root open={open}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="sheet-overlay fixed inset-0 z-[80] bg-brand-900/35" />
         <AlertDialog.Content
-          onEscapeKeyDown={(e) => e.preventDefault()}
+          onEscapeKeyDown={(event) => event.preventDefault()}
           className="dialog-content fixed top-1/2 left-1/2 z-[90] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-surface p-6 shadow-pop focus:outline-none"
         >
           <AlertDialog.Title className="text-lg font-semibold text-ink">Tu sesión está por vencer</AlertDialog.Title>

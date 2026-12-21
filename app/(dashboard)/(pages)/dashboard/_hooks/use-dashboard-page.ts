@@ -2,11 +2,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import type { ActiveFilter } from '@/components/ui/active-filters';
 import { useAppContext } from '@/hooks/use-app-context';
 import { useSearch } from '@/hooks/use-search';
 import { listPeriodOffers, getSummary } from '../../../_services/dashboard/dashboard.service';
 import { getPeriodError, defaultPeriod, totalPages } from '../../../_utils/dashboard';
-import { PAGE_SIZE } from '../../../_constants/dashboard.constants';
+import { PAGE_SIZE, RESPONSE_OPTIONS } from '../../../_constants/dashboard.constants';
 
 export function useDashboardPage() {
   const { centerId, user, today, role } = useAppContext();
@@ -38,8 +39,8 @@ export function useDashboardPage() {
     placeholderData: (previous) => previous,
   });
 
-  const changePeriod = (change: Partial<{ from: string; to: string }>) => {
-    setRange({ ...period, ...change });
+  const changePeriod = (periodChange: Partial<{ from: string; to: string }>) => {
+    setRange({ ...period, ...periodChange });
     setPage(1);
   };
 
@@ -67,19 +68,22 @@ export function useDashboardPage() {
       retry: () => void offers.refetch(),
       search: search.text,
       searching: search.term !== '' || response !== 'all',
-      changeSearch: (value: string) => {
-        search.change(value);
+      changeSearch: (searchText: string) => {
+        search.change(searchText);
         setPage(1);
       },
+      activeFilters: (response !== 'all'
+        ? [{ key: 'response', label: RESPONSE_OPTIONS.find((option) => option.value === response)?.label ?? response, onRemove: () => { setResponse('all'); setPage(1); } }]
+        : []) as ActiveFilter[],
       response,
-      changeResponse: (r: string) => {
-        setResponse(r);
+      changeResponse: (nextResponse: string) => {
+        setResponse(nextResponse);
         setPage(1);
       },
       page,
       pages: totalPages(offers.data?.total ?? 0),
-      previous: () => setPage((p) => Math.max(1, p - 1)),
-      next: () => setPage((p) => p + 1),
+      previous: () => setPage((currentPage) => Math.max(1, currentPage - 1)),
+      next: () => setPage((currentPage) => currentPage + 1),
     },
   };
 }

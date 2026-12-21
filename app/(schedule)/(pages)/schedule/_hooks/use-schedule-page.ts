@@ -3,39 +3,35 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useAppContext } from '@/hooks/use-app-context';
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 import { shiftDays } from '@/utils/dates';
-import type { AppointmentStatus } from '@/utils/statuses';
+import { professionalName } from '@/utils/professionals';
 import { getSchedule } from '../../../_services/schedule/schedule.service';
+import { normalizeCountByStatus, timedRooms } from '../../../_utils/schedule';
+import { ALL_HOURS, ALL_PROFESSIONALS, EMPTY_DAY, EMPTY_FILTERED, LOAD_MARGIN, PAGE_SIZE } from '../../../_constants/schedule.constants';
 import { useChangeStatus } from './use-change-status';
-import {
-  countByStatus,
-  filterByStatus,
-  filterByProfessional,
-  normalizeCountByStatus,
-  professionalName,
-  professionalOptions,
-} from '../../../_utils/schedule';
-
-const PAGE_SIZE = 4;
+import { useScheduleFilters } from './use-schedule-filters';
 
 export function useSchedulePage() {
-  const { centerId, today } = useAppContext();
+  const { centerId, centerName, today } = useAppContext();
   const [chosenDate, setChosenDate] = useState<string | null>(null);
-  const [professionalId, setProfessionalId] = useState('all');
-  const [status, setStatus] = useState<AppointmentStatus | null>(null);
+  const filters = useScheduleFilters();
+  const { professionalId, status, riskOnly, hour } = filters;
 
-  const change = useChangeStatus();
+  const statusChange = useChangeStatus();
   const date = chosenDate ?? today ?? '';
 
   const consultation = useInfiniteQuery({
-    queryKey: ['schedule', centerId, date, professionalId, status, PAGE_SIZE],
+    queryKey: ['schedule', centerId, date, professionalId, status, riskOnly, hour, PAGE_SIZE],
     queryFn: ({ pageParam, signal }) =>
       getSchedule(
         {
           date,
           centerId: centerId!,
-          ...(professionalId !== 'all' ? { professionalId } : {}),
+          ...(professionalId !== ALL_PROFESSIONALS ? { professionalId } : {}),
           ...(status ? { status } : {}),
+          ...(riskOnly ? { riskOnly } : {}),
+          ...(hour !== ALL_HOURS ? { hour } : {}),
           ...(pageParam ? { cursor: pageParam } : {}),
           limit: PAGE_SIZE,
         },
@@ -48,48 +44,48 @@ export function useSchedulePage() {
 
   const pages = consultation.data?.pages ?? [];
   const firstPage = pages[0];
-  const rawRooms = pages.flatMap((page) => page.rooms);
-  const serverPaged = pages.some((page) => page.professionals !== undefined);
-  const scopedRooms = serverPaged ? rawRooms : filterByProfessional(rawRooms, professionalId);
-  const rooms = serverPaged ? scopedRooms : filterByStatus(scopedRooms, status);
-  const count = serverPaged ? normalizeCountByStatus(firstPage?.summary.byStatus) : countByStatus(scopedRooms);
-  const professionalChoices = serverPaged
-    ? [
-        { value: 'all', label: 'Todos los profesionales' },
-        ...(firstPage?.professionals ?? []).map((p) => ({ value: p.id, label: professionalName(p.name) })),
-      ]
-    : professionalOptions(rawRooms);
-  const professionalTotal = serverPaged
-    ? (firstPage?.summary.total ?? 0)
-    : scopedRooms.reduce((n, b) => n + b.appointments.length, 0);
+  const rooms = pages.flatMap((page) => page.rooms);
+  const professionals = firstPage?.professionals ?? [];
+  const activeFilters = filters.activeFilters(professionals);
+
+  const loadMoreRef = useInfiniteScroll({
+    hasMore: Boolean(consultation.hasNextPage),
+    loading: consultation.isFetchingNextPage,
+    onLoadMore: () => void consultation.fetchNextPage(),
+    rootMargin: LOAD_MARGIN,
+    waitForScroll: true,
+  });
 
   return {
+    loadMoreRef,
+    emptyState: activeFilters.length === 0 ? EMPTY_DAY : EMPTY_FILTERED,
     date,
     isToday: date === today,
-    goTo: (f: string) => f && setChosenDate(f),
+    goTo: (nextDate: string) => nextDate && setChosenDate(nextDate),
     previous: () => setChosenDate(shiftDays(date, -1)),
     next: () => setChosenDate(shiftDays(date, 1)),
     today: () => setChosenDate(null),
-    professionalId,
-    setProfessionalId,
-    professionalOptions: professionalChoices,
-    status,
-    toggleStatus: (e: AppointmentStatus) => setStatus((current) => (current === e ? null : e)),
-    count,
-    professionalTotal,
-    rooms,
-    noFilters: professionalId === 'all' && status === null,
-    clearFilters: () => {
-      setProfessionalId('all');
-      setStatus(null);
-    },
+    ...filters,
+    professionalOptions: [
+      { value: ALL_PROFESSIONALS, label: 'Todos los profesionales' },
+      ...professionals.map((professional) => ({ value: professional.id, label: professionalName(professional.name) })),
+    ],
+    count: normalizeCountByStatus(firstPage?.summary.byStatus),
+    professionalTotal: firstPage?.summary.total ?? 0,
+    rooms: timedRooms(rooms, statusChange.nowMs),
+    centerName: centerName(centerId),
+    hourOptions: [
+      { value: ALL_HOURS, label: 'Todas las horas' },
+      ...(firstPage?.hours ?? []).map((availableHour) => ({ value: String(availableHour).padStart(2, '0'), label: `${String(availableHour).padStart(2, '0')}:00` })),
+    ],
+    noFilters: activeFilters.length === 0,
+    activeFilters,
     openSlots: firstPage?.openSlots ?? null,
     warnings: firstPage?.warnings ?? [],
-    change,
+    statusChange,
     loading: consultation.isPending,
     error: consultation.error,
     retry: () => void consultation.refetch(),
-    updating: consultation.isFetching && !consultation.isPending && !consultation.isFetchingNextPage,
     hasNextPage: Boolean(consultation.hasNextPage),
     fetchingNextPage: consultation.isFetchingNextPage,
     fetchNextPage: () => void consultation.fetchNextPage(),

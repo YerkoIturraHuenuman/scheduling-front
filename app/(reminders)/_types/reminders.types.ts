@@ -23,6 +23,16 @@ export interface RemindersPage {
   pageSize: number;
 }
 
+export interface SentReminder {
+  id: number;
+  appointmentId: string;
+  status: 'sent';
+  channel: string;
+  reference: string;
+  sentAt: string;
+  sentBy: string;
+}
+
 export interface GenerationResult {
   centerId: string;
   date: string;
