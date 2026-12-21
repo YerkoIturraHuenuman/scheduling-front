@@ -13,7 +13,7 @@ pnpm dev
 pnpm build
 ```
 
-Abre en http://localhost:3000. `NEXT_PUBLIC_BFF_URL` se lee al compilar; la imagen de Docker usa por defecto la ruta relativa `/api/v1`, así un mismo origen sirve front y BFF (Caddy enruta `/api/*` al BFF). El contenedor escucha en el puerto 3002.
+Abre en http://localhost:3000. `NEXT_PUBLIC_BFF_URL` se lee al compilar; la imagen de Docker usa por defecto la ruta relativa `/api/v1`, así un mismo origen sirve front y BFF. El contenedor escucha en el puerto 3002.
 
 Antes hay que levantar `scheduling-service`, `notifications-service` y `scheduling-bff`. Al entrar se elige el nombre y se escribe el código de personal (los de prueba están en el README de la raíz); el BFF entrega un token firmado que se guarda en el almacenamiento local y se envía como `Authorization: Bearer`. Un `401` cierra la sesión. **Patricia Vidal** (jefatura) ve las mismas pantallas que la secretaria y además el panel.
 
