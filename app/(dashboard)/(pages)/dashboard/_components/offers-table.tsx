@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { dateTime } from '@/utils/dates';
 import { RESPONSE_LABEL, RESPONSE_TONE } from '@/constants/offer-responses.constants';
 import { shortName } from '@/utils/users';
-import type { OffersPage } from '../../../_services/dashboard.service';
+import type { OffersPage } from '../../../_types/dashboard.types';
 import { OFFERS_SEARCH_PLACEHOLDER, RESPONSE_OPTIONS } from '../../../_constants/dashboard.constants';
 
 interface Props {

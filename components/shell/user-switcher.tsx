@@ -1,6 +1,6 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { ChevronsUpDown, LogOut } from 'lucide-react';
-import type { User } from '@/services/catalogs.service';
+import type { User } from '@/types/catalogs.types';
 import { initials, shortName, roleLabel } from '@/utils/users';
 
 interface Props {

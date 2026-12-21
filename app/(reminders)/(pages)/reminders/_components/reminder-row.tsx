@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { dateTime, time } from '@/utils/dates';
-import type { Reminder } from '../../../_services/reminders.service';
+import type { Reminder } from '../../../_types/reminders.types';
 
 interface Props {
   reminder: Reminder;
@@ -12,32 +12,32 @@ interface Props {
   onSend: (id: number) => void;
 }
 
-export function ReminderRow({ reminder: r, sending, onSend }: Props) {
+export function ReminderRow({ reminder: reminder, sending, onSend }: Props) {
   return (
     <li className="grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4">
-      <span className="grid size-9 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800" aria-label={`Prioridad ${r.position} de la cola`}>
-        {r.position}
+      <span className="grid size-9 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800" aria-label={`Prioridad ${reminder.position} de la cola`}>
+        {reminder.position}
       </span>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-mono text-sm font-semibold text-ink">{r.patientId}</span>
+          <span className="font-mono text-sm font-semibold text-ink">{reminder.patientId}</span>
           <span className="text-sm text-ink-2">
-            {time(r.appointmentStartsAt)} · {r.specialty} · Box {r.room}
+            {time(reminder.appointmentStartsAt)} · {reminder.specialty} · Box {reminder.room}
           </span>
-          {r.noShowRisk && <RiskBadge noShows90d={r.noShows90d} />}
+          {reminder.noShowRisk && <RiskBadge noShows90d={reminder.noShows90d} />}
         </div>
-        <p className="mt-1 text-sm text-ink-3">{r.reason}</p>
+        <p className="mt-1 text-sm text-ink-3">{reminder.reason}</p>
       </div>
-      {r.status === 'sent' ? (
+      {reminder.status === 'sent' ? (
         <div className="text-right">
           <Badge tone="ok">
             <CircleCheck className="size-3" aria-hidden />
             Enviado
           </Badge>
-          {r.sentAt && <p className="mt-1 text-xs text-ink-3">{dateTime(r.sentAt)}</p>}
+          {reminder.sentAt && <p className="mt-1 text-xs text-ink-3">{dateTime(reminder.sentAt)}</p>}
         </div>
       ) : (
-        <Button variant="primary" size="sm" loading={sending} onClick={() => onSend(r.id)} aria-label={`Enviar recordatorio a ${r.patientId}`}>
+        <Button variant="primary" size="sm" loading={sending} onClick={() => onSend(reminder.id)} aria-label={`Enviar recordatorio a ${reminder.patientId}`}>
           <Send className="size-4" aria-hidden />
           Enviar
         </Button>

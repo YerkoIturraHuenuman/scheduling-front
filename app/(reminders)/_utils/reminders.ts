@@ -1,4 +1,4 @@
-import type { GenerationResult } from '../_services/reminders.service';
+import type { GenerationResult } from '../_types/reminders.types';
 import { PAGE_SIZE } from '../_constants/reminders.constants';
 
 export const totalPages = (total: number): number => Math.max(1, Math.ceil(total / PAGE_SIZE));

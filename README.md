@@ -35,11 +35,11 @@ app/
   (schedule)/ (slots)/ (dashboard)/ (reminders)/   un módulo por área; sin cruzarse entre sí
     (pages)/<página>/page.tsx                      solo conecta una vista; sin lógica
     (pages)/<página>/_components/ _hooks/ _constants/  presentación, estado y constantes de esa página
-    _services/ _utils/ _constants/                 llamadas al BFF, funciones puras y constantes del módulo
-components/ hooks/ services/ utils/ constants/     lo compartido por 2+ módulos
+    _services/ _types/ _utils/ _constants/         llamadas al BFF, tipos, funciones puras y constantes del módulo
+components/ hooks/ services/ types/ utils/ constants/  lo compartido por 2+ módulos
 ```
 
-Reglas que se respetan: ningún `.tsx` tiene estado ni llama a servicios (lo hacen los hooks); `_services` y `_utils` son TypeScript puro; no hay constantes al inicio de un archivo (viven en `constants/` o `_constants/`); los datos de prueba viven en `fixtures/` o `_fixtures/`.
+Reglas que se respetan: ningún `.tsx` tiene estado ni llama a servicios (lo hacen los hooks); `_services` solo tiene llamadas al BFF (sin lógica ni tipos); `_services` y `_utils` son TypeScript puro; no hay constantes al inicio de un archivo (viven en `constants/` o `_constants/`); los datos de prueba viven en `fixtures/` o `_fixtures/`.
 
 ## Decisiones
 
@@ -55,18 +55,4 @@ Reglas que se respetan: ningún `.tsx` tiene estado ni llama a servicios (lo hac
 
 ## Video de portada
 
-El video promocional en bucle de la pantalla de ingreso (20 s, cinco escenas con fotos de personas y textos del centro) se genera con Remotion desde `video/` (proyecto aparte, fuera del build de Next). El resultado queda en `public/videos/` (`cover-loop.webm`, `cover-loop.mp4` y `cover-poster.jpg`). Con movimiento reducido activado en el sistema se muestra solo el póster.
-
-```bash
-cd video && pnpm install
-```
-
-```bash
-pnpm studio
-```
-
-```bash
-pnpm render
-```
-
-Si Chrome headless de Remotion no arranca, agregar `--browser-executable="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` a los comandos `render:*`.
+La pantalla de ingreso muestra un video en bucle (`public/videos/`). Con movimiento reducido activado en el sistema se muestra solo el póster.

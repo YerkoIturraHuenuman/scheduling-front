@@ -7,7 +7,8 @@ import { useNotify } from '@/hooks/use-notify';
 import { useSearch } from '@/hooks/use-search';
 import { ApiError } from '@/services/http-client';
 import { shiftDays } from '@/utils/dates';
-import { sendReminder, generateReminders, listReminders, type DeliveryFilter } from '../../../_services/reminders.service';
+import { sendReminder, generateReminders, listReminders } from '../../../_services/reminders.service';
+import type { DeliveryFilter } from '../../../_types/reminders.types';
 import { totalPages } from '../../../_utils/reminders';
 import { PAGE_SIZE } from '../../../_constants/reminders.constants';
 

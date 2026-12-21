@@ -1,5 +1,5 @@
 import type { AppointmentStatus } from '@/utils/statuses';
-import type { ScheduleRoom } from '../_services/schedule.service';
+import type { ScheduleRoom } from '../_types/schedule.types';
 import { STATUSES_ORDER } from '../_constants/schedule.constants';
 
 export interface ScheduleFilter {

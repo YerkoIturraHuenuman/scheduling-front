@@ -2,8 +2,8 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { setAuthToken } from '@/services/auth-token';
-import type { User } from '@/services/catalogs.service';
+import { setAuthToken } from '@/utils/auth-token';
+import type { User } from '@/types/catalogs.types';
 import { useNotifications } from './use-notifications';
 
 interface Session {

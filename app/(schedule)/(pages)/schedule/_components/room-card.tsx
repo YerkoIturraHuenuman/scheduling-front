@@ -1,5 +1,5 @@
 import { Card } from '@/components/ui/card';
-import type { ScheduleRoom, ScheduleAppointment } from '../../../_services/schedule.service';
+import type { ScheduleRoom, ScheduleAppointment } from '../../../_types/schedule.types';
 import { professionalName } from '../../../_utils/schedule';
 import type { AppointmentAction } from '../../../_utils/transitions';
 import { AppointmentRow } from './appointment-row';

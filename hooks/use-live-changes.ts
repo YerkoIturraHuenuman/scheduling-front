@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { ALL_LIVE_KEYS, INVALIDATIONS, RECONNECT_DELAYS_MS } from '@/constants/live-changes.constants';
-import { getAuthToken, notifyUnauthorized } from '@/services/auth-token';
+import { getAuthToken, notifyUnauthorized } from '@/utils/auth-token';
 import { streamEvents } from '@/services/event-stream';
 import { ApiError } from '@/services/http-client';
 import { describeChange, type ChangeEvent } from '@/utils/live-changes';
@@ -54,9 +54,9 @@ export function useLiveChanges(userId: string | undefined) {
             },
             onEvent: handle,
           });
-        } catch (e) {
+        } catch (error) {
           if (signal.aborted) return;
-          if (e instanceof ApiError && e.status === 401) {
+          if (error instanceof ApiError && error.status === 401) {
             notifyUnauthorized();
             return;
           }

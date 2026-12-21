@@ -6,7 +6,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/utils/cn';
 import { time } from '@/utils/dates';
 import { RECOVERED_ORIGIN, SLOT_NOTE, SLOTS_ROUTE } from '../../../_constants/schedule.constants';
-import type { ScheduleAppointment } from '../../../_services/schedule.service';
+import type { ScheduleAppointment } from '../../../_types/schedule.types';
 import { actions as actionList, type AppointmentAction } from '../../../_utils/transitions';
 import { AppointmentActions } from './appointment-actions';
 import { StatusBadge } from './status-badge';
