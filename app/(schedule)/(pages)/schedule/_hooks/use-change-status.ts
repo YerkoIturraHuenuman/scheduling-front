@@ -9,7 +9,9 @@ import { ApiError } from '@/services/http-client';
 import { type AppointmentStatus } from '@/utils/statuses';
 import { STATUS_LABEL } from '@/constants/statuses.constants';
 import { time } from '@/utils/dates';
-import { changeAppointmentStatus } from '../../../_services/schedule.service';
+import { changeAppointmentStatusAction } from '../../../_actions/schedule.actions';
+import { getAuthToken } from '@/utils/auth-token';
+import { unwrap } from '@/utils/action-result';
 import type { ScheduleAppointment } from '../../../_types/schedule.types';
 import { applyStatusToSchedulePages, type SchedulePages } from '../../../_utils/schedule-cache';
 import type { AppointmentAction } from '../../../_utils/transitions';
@@ -50,7 +52,8 @@ export function useChangeStatus() {
   if (pending) lastDialog.current = dialog(pending);
 
   const mutation = useMutation({
-    mutationFn: ({ appointment, action }: Pending) => changeAppointmentStatus(appointment.id, action.status),
+    mutationFn: async ({ appointment, action }: Pending) =>
+      unwrap(await changeAppointmentStatusAction(getAuthToken(), appointment.id, action.status)),
     onMutate: ({ appointment }) => setAppointmentInProcess(appointment.id),
     onSuccess: (result, { appointment }) => {
       const nextStatus = result.appointment.status;

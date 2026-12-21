@@ -7,7 +7,10 @@ import { useNotify } from '@/hooks/use-notify';
 import { useSearch } from '@/hooks/use-search';
 import { ApiError } from '@/services/http-client';
 import { shiftDays } from '@/utils/dates';
-import { sendReminder, generateReminders, listReminders } from '../../../_services/reminders.service';
+import { generateRemindersAction, sendReminderAction } from '../../../_actions/reminders.actions';
+import { listReminders } from '../../../_services/reminders.service';
+import { getAuthToken } from '@/utils/auth-token';
+import { unwrap } from '@/utils/action-result';
 import type { DeliveryFilter } from '../../../_types/reminders.types';
 import { totalPages } from '../../../_utils/reminders';
 import { PAGE_SIZE } from '../../../_constants/reminders.constants';
@@ -28,7 +31,7 @@ export function useRemindersPage() {
 
   const generate = useQuery({
     queryKey: ['reminder-queue', centerId, date],
-    queryFn: () => generateReminders(centerId!, date),
+    queryFn: async () => unwrap(await generateRemindersAction(getAuthToken(), centerId!, date)),
     enabled: Boolean(centerId && date),
   });
 
@@ -42,7 +45,7 @@ export function useRemindersPage() {
   const messageError = (e: unknown) => notify.error(e instanceof ApiError ? e.message : 'No se pudo completar la acción. Intenta de nuevo.');
 
   const send = useMutation({
-    mutationFn: (id: number) => sendReminder(id),
+    mutationFn: async (id: number) => unwrap(await sendReminderAction(getAuthToken(), id)),
     onMutate: (id) => setSendingId(id),
     onSuccess: (r) => {
       notify.success(`Recordatorio enviado a ${r.patientId}.`);

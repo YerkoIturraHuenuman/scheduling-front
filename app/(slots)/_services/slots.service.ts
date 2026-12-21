@@ -9,7 +9,7 @@ export const getCandidates = (slotId: number, signal?: AbortSignal) =>
 
 export const listOffers = (slotId: number, signal?: AbortSignal) => http<Offer[]>(`/slots/${slotId}/offers`, { signal });
 
-export const offerSlot = (slotId: number) => http<Offer>(`/slots/${slotId}/offers`, { method: 'POST' });
+export const offerSlot = (slotId: number, token?: string | null) => http<Offer>(`/slots/${slotId}/offers`, { method: 'POST', token });
 
-export const recordResponse = (offerId: number, response: RecordableResponse) =>
-  http<RecordedResponse>(`/offers/${offerId}/response`, { method: 'POST', body: { response } });
+export const recordResponse = (offerId: number, response: RecordableResponse, token?: string | null) =>
+  http<RecordedResponse>(`/offers/${offerId}/response`, { method: 'POST', body: { response }, token });
