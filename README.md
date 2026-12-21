@@ -8,8 +8,8 @@ Next.js (App Router) + Tailwind 4. **Solo habla con `scheduling-bff`**; no conoc
 
 ```bash
 pnpm install
-cp .env.example .env
-pnpm dev
+pnpm bootstrap   # primera vez: .env
+pnpm dev         # cada vez que se inicia
 pnpm build
 ```
 
