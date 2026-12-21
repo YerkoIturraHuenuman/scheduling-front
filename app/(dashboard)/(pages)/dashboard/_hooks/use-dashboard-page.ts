@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useAppContext } from '@/hooks/use-app-context';
 import { useSearch } from '@/hooks/use-search';
-import { listPeriodOffers, getSummary } from '../../../_services/dashboard.service';
+import { listPeriodOffers, getSummary } from '../../../_services/dashboard/dashboard.service';
 import { getPeriodError, defaultPeriod, totalPages } from '../../../_utils/dashboard';
 import { PAGE_SIZE } from '../../../_constants/dashboard.constants';
 

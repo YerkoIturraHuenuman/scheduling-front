@@ -1,5 +1,5 @@
 import { http } from '@/services/http-client';
-import type { Slot, SlotCandidates, SlotStatusFilter, RecordableResponse, Offer, RecordedResponse } from '../_types/slots.types';
+import type { Slot, SlotCandidates, SlotStatusFilter, RecordableResponse, Offer, RecordedResponse } from '../../_types/slots.types';
 
 export const listSlots = (centerId: string, status: SlotStatusFilter, signal?: AbortSignal) =>
   http<Slot[]>('/slots', { query: { centerId, status: status === 'all' ? undefined : status }, signal });

@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAppContext } from '@/hooks/use-app-context';
 import { ApiError } from '@/services/http-client';
-import { listSlots, getCandidates } from '../../../_services/slots.service';
+import { listSlots, getCandidates } from '../../../_services/slots/slots.service';
 import type { SlotStatusFilter } from '../../../_types/slots.types';
 import { SLOT_UNAVAILABLE_STATUS } from '../../../_constants/slots.constants';
 import { sortSlots } from '../../../_utils/slots';

@@ -3,7 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { RESUME_EVENTS, SESSION_TICK_MS, SESSION_WARNING_SECONDS } from '@/constants/session-expiry.constants';
-import { refreshSessionAction } from '@/actions/auth.actions';
+import { refreshSessionAction } from '@/services/auth/auth.actions';
 import { getAuthToken } from '@/utils/auth-token';
 import { unwrap } from '@/utils/action-result';
 import { secondsLeft } from '@/utils/session';

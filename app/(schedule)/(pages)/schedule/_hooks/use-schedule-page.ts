@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useAppContext } from '@/hooks/use-app-context';
 import { shiftDays } from '@/utils/dates';
 import type { AppointmentStatus } from '@/utils/statuses';
-import { getSchedule } from '../../../_services/schedule.service';
+import { getSchedule } from '../../../_services/schedule/schedule.service';
 import { useChangeStatus } from './use-change-status';
 import {
   countByStatus,
