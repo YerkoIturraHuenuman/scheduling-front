@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   output: 'standalone',
+  env: readAppEnv(),
   reactStrictMode: true,
   reactCompiler: true,
   poweredByHeader: false,
@@ -22,3 +24,8 @@ const config: NextConfig = {
 };
 
 export default config;
+
+function readAppEnv() {
+  const { name, version } = JSON.parse(readFileSync('./package.json', 'utf8'));
+  return { APP_NAME: name, APP_VERSION: version };
+}

@@ -67,6 +67,10 @@ El front no filtra ni pagina los datos en el navegador: cada filtro y cada pági
 
 Cada filtro aplicado se muestra como una etiqueta con una X para quitarlo por separado (`components/ui/active-filters.tsx`). Las búsquedas esperan un instante antes de enviarse para no pedir datos con cada letra.
 
+## Estado y versión
+
+`GET /health` responde `{ status, service, version }` con la versión del `package.json`, sin sesión. Está publicada en el mismo dominio que el front.
+
 ## Pantallas
 
 | Historia | Ruta | Qué permite |
@@ -81,8 +85,11 @@ Cada filtro aplicado se muestra como una etiqueta con una X para quitarlo por se
 ```
 app/
   (schedule)/ (slots)/ (dashboard)/ (reminders)/   un módulo por área
-    (pages)/<página>/page.tsx                      solo conecta la vista
-    (pages)/<página>/_components/ _hooks/          presentación y lógica de esa página
+    (pages)/<página>/page.tsx                      el contenido de la página; llama a sus hooks
+    (pages)/<página>/layout.tsx                    título de la pestaña
+    (pages)/<página>/_components/                  piezas visuales de esa página
+    (pages)/<página>/_containers/                  secciones que juntan varios componentes
+    (pages)/<página>/_hooks/                       estado, datos y cálculos de esa página
     _services/<recurso>/                           .service (llamadas al BFF) y .actions (server actions)
     _types/ _utils/ _constants/                    tipos, funciones puras y constantes del módulo
 components/ hooks/ services/ types/ utils/ constants/   lo que comparten varios módulos
