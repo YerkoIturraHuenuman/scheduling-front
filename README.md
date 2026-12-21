@@ -1,58 +1,83 @@
 # scheduling-front
 
-Interfaz del problema **No-show**: la secretaria ve la agenda del día, registra llegadas, inasistencias y cancelaciones, ofrece los cupos liberados a quien corresponde y envía recordatorios; la jefatura ve cuántas horas se recuperan.
+| | Dev | Contenedor |
+|---|---|---|
+| Puerto | 3000 | 3002 |
 
-Next.js (App Router) + Tailwind 4. **Solo habla con `scheduling-bff`**; no conoce los otros servicios.
+## Cómo ejecutarlo
 
-## Ejecutar
+Requisitos: Node 24 y pnpm. Deben estar andando `scheduling-service`, `notifications-service` y `scheduling-bff`.
+
+**Primera vez:**
 
 ```bash
 pnpm install
-pnpm bootstrap   # primera vez: .env
-pnpm dev         # cada vez que se inicia
-pnpm build
+pnpm bootstrap
 ```
 
-Abre en http://localhost:3000. `NEXT_PUBLIC_BFF_URL` se lee al compilar; la imagen de Docker usa por defecto la ruta relativa `/api/v1`, así un mismo origen sirve front y BFF. El contenedor escucha en el puerto 3002.
+**Desde la segunda vez:**
 
-Antes hay que levantar `scheduling-service`, `notifications-service` y `scheduling-bff`. Al entrar se elige el nombre y se escribe el código de personal (los de prueba están en el README de la raíz); el BFF entrega un token firmado que se guarda en el almacenamiento local y se envía como `Authorization: Bearer`. Un `401` cierra la sesión. **Patricia Vidal** (jefatura) ve las mismas pantallas que la secretaria y además el panel.
+```bash
+pnpm dev
+```
 
-## Pantallas por historia
+Abre http://localhost:3000. Los códigos de acceso de prueba están en el README de la raíz.
+
+## Scripts disponibles
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm dev` | `next dev -p 3000` |
+| `pnpm build` / `pnpm start` | Compila y sirve |
+| `pnpm lint` | Revisa tipos (`tsc --noEmit`) |
+
+## Ejecutar con Docker
+
+Alternativa a `pnpm dev`: el front corre en un contenedor, sin usar Node local. Queda en el puerto 3002.
+
+```bash
+docker compose up --build
+```
+
+## Variables de entorno
+
+| Variable | Para qué |
+|---|---|
+| `NEXT_PUBLIC_BFF_URL` | dirección del BFF desde el navegador; se lee al compilar. La imagen usa `/api/v1` (mismo origen) |
+| `BFF_URL` | dirección del BFF desde el servidor de Next (server actions); por defecto `http://localhost:3003/api/v1` |
+
+## Cómo habla con el BFF
+
+- **Lecturas**: fetch desde el navegador con TanStack Query (`services/http-client.ts`).
+- **Escrituras** (login, renovar sesión, cambiar estado de cita, ofrecer cupo, registrar respuesta, generar y enviar recordatorios): server actions que reciben el token como argumento.
+- **Cambios en vivo**: una conexión SSE (`/events`, `services/event-stream.ts`); si se corta, reconecta con espera creciente y refresca todo al volver.
+- El token se guarda en memoria del navegador; un `401` cierra la sesión.
+
+## Pantallas
 
 | Historia | Ruta | Qué resuelve |
 |---|---|---|
-| H1 | `/schedule` | Citas del día por profesional y box con su estado, marca de riesgo y aviso de cupos abiertos |
-| H2 | `/schedule` | Menú por cita con solo los cambios válidos; cancelar y «no asistió» piden confirmar |
-| H3 | `/slots` | Cupos liberados y, en un panel lateral, a quién ofrecerlos y por qué |
-| H4 | `/slots?slot=ID` | Ofrecer, registrar aceptó/rechazó/no contestó, historial de ofertas |
-| H5 | `/dashboard` | Cupos liberados/recuperados, horas perdidas, respuestas e historial (solo la jefatura) |
-| Extra | `/reminders` | Cola de recordatorios ordenada por riesgo de inasistencia |
+| H1, H2 | `/schedule` | Citas del día con estado y riesgo; cambiar estado con solo las transiciones válidas |
+| H3, H4 | `/slots` | Cupos liberados, a quién ofrecerlos y registrar la respuesta (`?slot=ID` abre un cupo) |
+| H5 | `/dashboard` | Panel de jefatura |
+| Extra | `/reminders` | Recordatorios ordenados por riesgo |
 
-## Estructura (según la guía de carpetas del front)
+## Estructura
 
 ```
 app/
-  (schedule)/ (slots)/ (dashboard)/ (reminders)/   un módulo por área; sin cruzarse entre sí
-    (pages)/<página>/page.tsx                      solo conecta una vista; sin lógica
-    (pages)/<página>/_components/ _hooks/          presentación y estado de esa página
-    _services/ _types/ _utils/ _constants/         llamadas al BFF, tipos, funciones puras y constantes del módulo
-components/ hooks/ services/ types/ utils/ constants/  lo compartido por 2+ módulos
+  (schedule)/ (slots)/ (dashboard)/ (reminders)/   un módulo por área
+    (pages)/<página>/page.tsx                      solo conecta la vista
+    (pages)/<página>/_components/ _hooks/          presentación y lógica de la página
+    _services/<recurso>/                           .service (llamadas al BFF) y .actions (server actions)
+    _types/ _utils/ _constants/                    tipos, funciones puras y constantes del módulo
+components/ hooks/ services/ types/ utils/ constants/  lo compartido entre módulos
 ```
 
-Reglas que se respetan: ningún `.tsx` tiene estado ni llama a servicios (lo hacen los hooks); `_services` tiene una carpeta por recurso con dos archivos: el `.service` (llamadas al BFF, sin lógica ni tipos) y el `.actions` (server actions que lo envuelven); `_services` y `_utils` son TypeScript puro; no hay constantes al inicio de un archivo (viven en `constants/` o `_constants/` del módulo, nunca dentro de la página).
+Reglas:
 
-## Decisiones
-
-- **Cambios en vivo sin consultas repetidas**: una sola conexión SSE (`/events`) avisa cuando otra persona cambia algo. El front refresca en silencio lo afectado; solo avisa de lo que importa a otra persona, por ejemplo «Se liberó el cupo de las 14:30» con el botón para ofrecerlo, y ese aviso queda en la campana. Si la conexión se corta, reconecta con espera creciente y refresca todo al volver.
-- **Historial de avisos**: la campana flotante guarda los últimos 20 avisos en el navegador (se borran al cambiar de usuario).
-- **Tema**: violeta institucional con apoyo azul sobre fondos lavanda (tokens en `app/globals.css`). La animación solo explica un cambio y respeta `prefers-reduced-motion`.
-- **El color nunca es el único canal**: cada estado y cada marca de riesgo lleva su texto.
-- **Reglas en el servidor, ayuda en pantalla**: el menú de cada cita solo ofrece los cambios válidos (R1), pero quien manda es el servidor; si rechaza un cambio, se muestra su mensaje tal cual.
-- **Lo irreversible pide confirmar**; lo reversible se registra al tiro.
-- **Estado de servidor con TanStack Query**: cada lectura se refresca sola y cada acción invalida lo que cambia.
-- **El cupo abierto vive en la URL**, para poder compartir el enlace.
-- **Marca genérica**: el logotipo es propio y neutro; no replica ninguna marca institucional.
-
-## Video de portada
-
-La pantalla de ingreso muestra un video en bucle (`public/videos/`). Con movimiento reducido activado en el sistema se muestra solo el póster.
+- Los `.tsx` no tienen estado ni llaman a servicios: eso va en los hooks.
+- `_services` solo tiene llamadas al BFF; los tipos van en `_types`.
+- `_services` y `_utils` son TypeScript puro.
+- Las constantes van en `constants/` o `_constants/` del módulo, nunca al inicio de un archivo ni dentro de la página.
+- Un módulo no importa de otro; lo compartido sube a la carpeta global.
