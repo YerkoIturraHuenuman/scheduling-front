@@ -1,6 +1,4 @@
-# La interfaz solo habla con el BFF.
-#   docker compose up --build
-name: agenda-front
+name: scheduling-front
 
 services:
   front:
@@ -10,4 +8,4 @@ services:
         NEXT_PUBLIC_BFF_URL: ${NEXT_PUBLIC_BFF_URL:-http://localhost:3003/api/v1}
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3000:3002"

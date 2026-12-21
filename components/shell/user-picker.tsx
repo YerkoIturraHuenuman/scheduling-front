@@ -1,39 +1,54 @@
-import type { Usuario } from '@/services/catalogos.service';
+import { useUserPicker } from '@/hooks/use-user-picker';
+import { Button } from '../ui/button';
+import { Field } from '../ui/field';
+import { Input } from '../ui/input';
 import { Logo } from '../ui/logo';
-import { Avatar } from './user-switcher';
-import { etiquetaRol, nombreCorto } from '@/utils/usuarios';
+import { CoverVideo } from './cover-video';
 
 interface Props {
-  usuarios: Usuario[];
-  onElegir: (id: string) => void;
+  onSignIn: (code: string, captchaToken?: string) => void;
+  pending: boolean;
+  error: string;
 }
 
-/** Sin login real: se elige quién actúa. Cada acción queda registrada con esa persona. */
-export function UserPicker({ usuarios, onElegir }: Props) {
+export function UserPicker({ onSignIn, pending, error }: Props) {
+  const picker = useUserPicker(onSignIn, error);
+
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-12">
-      <div className="anim-pop w-full max-w-md">
-        <Logo className="mb-6 size-11" />
-        <h1 className="text-balance text-2xl font-semibold tracking-tight text-ink">¿Quién usa la agenda hoy?</h1>
-        <p className="mt-1 text-sm text-ink-2">Elige tu nombre. Lo que registres quedará a tu nombre en el historial.</p>
-        <ul className="mt-6 flex flex-col gap-2">
-          {usuarios.map((u) => (
-            <li key={u.id}>
-              <button
-                type="button"
-                onClick={() => onElegir(u.id)}
-                className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-3 text-left shadow-card transition-[border-color,transform] duration-150 active:scale-[0.98] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-brand-300"
-              >
-                <Avatar nombre={u.nombre} />
-                <span>
-                  <span className="block font-medium text-ink">{nombreCorto(u.nombre)}</span>
-                  <span className="block text-sm text-ink-3">{etiquetaRol(u.rol)}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <main className="grid min-h-dvh grid-rows-[38dvh_1fr] bg-surface lg:grid-cols-[minmax(0,65fr)_minmax(26rem,35fr)] lg:grid-rows-1">
+      <CoverVideo />
+      <section className="relative flex items-center justify-center px-6 py-12 sm:px-12">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--color-brand-50),transparent_60%)]" />
+        <div className="anim-pop relative w-full max-w-sm">
+          <Logo className="mb-10 h-11 w-auto" />
+          <form onSubmit={picker.submit} className="flex flex-col gap-6">
+            <div>
+              <p className="text-xs font-semibold tracking-[0.14em] text-brand-600 uppercase">Agenda ambulatoria</p>
+              <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight text-ink">Ingresa tu código de personal</h1>
+              <p className="mt-2 text-sm text-ink-2">Escribe tu código para acceder a la agenda.</p>
+            </div>
+            <Field label="Código de personal" htmlFor="staff-code" error={error}>
+              <Input
+                id="staff-code"
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                autoFocus
+                maxLength={32}
+                value={picker.code}
+                onChange={(event) => picker.setCode(event.target.value)}
+                aria-invalid={Boolean(error)}
+                className="h-12 text-lg tracking-[0.3em]"
+              />
+            </Field>
+            {picker.hasCaptcha && <div ref={picker.captchaRef} className="min-h-[65px]" />}
+            <Button type="submit" variant="primary" size="lg" loading={pending} disabled={!picker.canSubmit}>
+              Ingresar
+            </Button>
+          </form>
+          <p className="mt-10 border-t border-line pt-5 text-xs text-ink-3">Acceso exclusivo para el personal del centro.</p>
+        </div>
+      </section>
     </main>
   );
 }

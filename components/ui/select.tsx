@@ -2,26 +2,26 @@ import * as RadixSelect from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
-export interface Opcion {
-  valor: string;
-  etiqueta: string;
+export interface Option {
+  value: string;
+  label: string;
 }
 
 interface Props {
   id?: string;
-  valor: string;
-  onCambio: (valor: string) => void;
-  opciones: Opcion[];
-  etiqueta: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: Option[];
+  label: string;
   className?: string;
 }
 
-export function Select({ id, valor, onCambio, opciones, etiqueta, className }: Props) {
+export function Select({ id, value, onChange, options, label, className }: Props) {
   return (
-    <RadixSelect.Root value={valor} onValueChange={onCambio}>
+    <RadixSelect.Root value={value} onValueChange={onChange}>
       <RadixSelect.Trigger
         id={id}
-        aria-label={etiqueta}
+        aria-label={label}
         className={cn(
           'inline-flex h-10 w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface px-3 text-sm text-ink',
           'transition-[border-color,box-shadow] duration-150 [@media(hover:hover)]:hover:border-brand-300 data-[state=open]:border-brand-500 data-[state=open]:ring-4 data-[state=open]:ring-brand-100',
@@ -40,13 +40,13 @@ export function Select({ id, valor, onCambio, opciones, etiqueta, className }: P
           className="pop-content z-[60] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card border border-line bg-surface p-1 shadow-pop"
         >
           <RadixSelect.Viewport>
-            {opciones.map((o) => (
+            {options.map((option) => (
               <RadixSelect.Item
-                key={o.valor}
-                value={o.valor}
-                className="relative flex cursor-default select-none items-center rounded-lg py-2 pr-8 pl-3 text-sm text-ink outline-none data-[highlighted]:bg-brand-50 data-[highlighted]:text-brand-800"
+                key={option.value}
+                value={option.value}
+                className="relative flex cursor-pointer select-none items-center rounded-lg py-2 pr-8 pl-3 text-sm text-ink outline-none data-[highlighted]:bg-brand-50 data-[highlighted]:text-brand-800"
               >
-                <RadixSelect.ItemText>{o.etiqueta}</RadixSelect.ItemText>
+                <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
                 <RadixSelect.ItemIndicator className="absolute right-2.5">
                   <Check className="size-4 text-brand-600" aria-hidden />
                 </RadixSelect.ItemIndicator>

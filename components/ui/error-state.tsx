@@ -2,11 +2,11 @@ import { TriangleAlert } from 'lucide-react';
 import { Button } from './button';
 
 interface Props {
-  mensaje: string;
-  onReintentar?: () => void;
+  message: string;
+  onRetry?: () => void;
 }
 
-export function ErrorState({ mensaje, onReintentar }: Props) {
+export function ErrorState({ message, onRetry }: Props) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 px-6 py-12 text-center">
       <span className="grid size-12 place-items-center rounded-full bg-bad-50 text-bad-600">
@@ -14,10 +14,10 @@ export function ErrorState({ mensaje, onReintentar }: Props) {
       </span>
       <div className="max-w-sm">
         <h3 className="font-semibold text-ink">No pudimos cargar esto</h3>
-        <p className="mt-1 text-sm text-ink-2">{mensaje}</p>
+        <p className="mt-1 text-sm text-ink-2">{message}</p>
       </div>
-      {onReintentar && (
-        <Button variante="secundario" onClick={onReintentar}>
+      {onRetry && (
+        <Button variant="secondary" onClick={onRetry}>
           Reintentar
         </Button>
       )}

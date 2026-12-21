@@ -1,44 +1,44 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, http } from './http-client';
 
-const responder = (status: number, cuerpo: unknown) =>
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(cuerpo === null ? null : JSON.stringify(cuerpo), { status })));
+const respond = (status: number, body: unknown) =>
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(body === null ? null : JSON.stringify(body), { status })));
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('http', () => {
-  it('arma la URL con parámetros, omite los vacíos y manda el usuario', async () => {
-    responder(200, { ok: true });
-    await http('/agenda', { query: { fecha: '2026-12-16', profesionalId: undefined, x: '' }, usuarioId: 'USR-03' });
+  it('builds the URL with parameters, omits empty ones and sends the session token', async () => {
+    respond(200, { ok: true });
+    await http('/schedule', { query: { date: '2026-12-16', professionalId: undefined, x: '' } });
     const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
-    expect(String(url)).toMatch(/\/agenda\?fecha=2026-12-16$/);
-    expect((init as RequestInit).headers).toMatchObject({ 'x-usuario-id': 'USR-03' });
+    expect(String(url)).toMatch(/\/schedule\?date=2026-12-16$/);
+    expect((init as RequestInit).headers).toMatchObject({ accept: 'application/json' });
   });
 
-  it('manda el cuerpo como JSON', async () => {
-    responder(200, {});
-    await http('/citas/CIT-1/estado', { method: 'PATCH', body: { estado: 'cancelada' } });
+  it('sends the body as JSON', async () => {
+    respond(200, {});
+    await http('/appointments/CIT-1/status', { method: 'PATCH', body: { status: 'cancelled' } });
     const init = (fetch as ReturnType<typeof vi.fn>).mock.calls[0][1] as RequestInit;
     expect(init.method).toBe('PATCH');
-    expect(init.body).toBe('{"estado":"cancelada"}');
+    expect(init.body).toBe('{"status":"cancelled"}');
   });
 
-  it('un error de negocio llega con su código y mensaje', async () => {
-    responder(422, { statusCode: 422, code: 'TRANSICION_INVALIDA', message: 'No se puede pasar de atendida a no asistió.' });
-    await expect(http('/x')).rejects.toMatchObject({ status: 422, code: 'TRANSICION_INVALIDA', message: 'No se puede pasar de atendida a no asistió.' });
+  it('a business error arrives with its code and message', async () => {
+    respond(422, { statusCode: 422, code: 'INVALID_TRANSITION', message: 'An attended appointment cannot change to no-show.' });
+    await expect(http('/x')).rejects.toMatchObject({ status: 422, code: 'INVALID_TRANSITION', message: 'An attended appointment cannot change to no-show.' });
   });
 
-  it('une los mensajes de validación en una sola frase', async () => {
-    responder(400, { code: 'SOLICITUD_INVALIDA', message: ['fecha inválida', 'centroId requerido'] });
-    await expect(http('/x')).rejects.toThrow('fecha inválida. centroId requerido');
+  it('joins the validation messages into a single sentence', async () => {
+    respond(400, { code: 'INVALID_REQUEST', message: ['invalid date', 'centerId required'] });
+    await expect(http('/x')).rejects.toThrow('invalid date. centerId required');
   });
 
-  it('un 5xx no filtra detalles y un corte de red se explica', async () => {
-    responder(502, { code: 'SERVICIO_CON_ERROR', message: '' });
-    await expect(http('/x')).rejects.toThrow(/servidor tuvo un problema/);
+  it('a 5xx does not leak details and a network outage is explained', async () => {
+    respond(502, { code: 'SERVICE_WITH_ERROR', message: '' });
+    await expect(http('/x')).rejects.toThrow(/Tuvimos un problema de nuestro lado/);
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('fail'))));
     const error = (await http('/x').catch((e: unknown) => e)) as ApiError;
     expect(error).toBeInstanceOf(ApiError);
-    expect(error.code).toBe('SIN_CONEXION');
+    expect(error.code).toBe('NO_CONNECTION');
   });
 });

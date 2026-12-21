@@ -1,9 +1,9 @@
 {
-  "name": "agenda-front",
+  "name": "scheduling-front",
   "version": "1.0.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "Interfaz de la agenda ambulatoria: agenda del día, cupos liberados, ofertas, panel y recordatorios.",
+  "description": "Outpatient schedule interface: daily schedule, released slots, offers, dashboard and reminders.",
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
     "@radix-ui/react-alert-dialog": "^1.2.6",
@@ -39,6 +39,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "babel-plugin-react-compiler": "^1.0.0",
     "jsdom": "^31.3.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",

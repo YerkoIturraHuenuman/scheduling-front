@@ -1,26 +1,28 @@
 'use client';
 
-import { useNavegacion } from './use-navegacion';
-import { useContexto } from './use-contexto';
+import { useNavigation } from './use-navigation';
+import { useAppContext } from './use-app-context';
 
-export type EstadoShell = 'cargando' | 'error' | 'elegir' | 'listo';
+export type StatusShell = 'loading' | 'choose' | 'ready';
 
-/** Decide qué muestra el armazón: carga, error, selección de usuario o la aplicación. */
 export function useShell() {
-  const { usuarios, usuario, rol, centro, cargando, error, reintentar, elegirUsuario, salir } = useContexto();
-  const navegacion = useNavegacion(rol);
+  const { user, role, center, loading, error, pending, retry, signIn, signingIn, signInError, exit } = useAppContext();
+  const navigation = useNavigation(role);
 
-  const estado: EstadoShell = error ? 'error' : cargando ? 'cargando' : usuario ? 'listo' : 'elegir';
+  const status: StatusShell = loading ? 'loading' : user ? 'ready' : 'choose';
 
   return {
-    estado,
-    mensajeError: error ? 'No pudimos conectar con el servidor. Revisa que los servicios estén en marcha.' : '',
-    reintentar,
-    usuarios,
-    usuario,
-    centro,
-    navegacion,
-    elegirUsuario,
-    cambiarUsuario: salir,
+    status,
+    messageError: error ? 'No pudimos conectar. Revisa tu conexión a internet e intenta de nuevo. Si sigue igual, avisa a soporte.' : '',
+    retry,
+    contextFailed: Boolean(error) && Boolean(user),
+    contextPending: pending,
+    user,
+    center,
+    navigation,
+    signIn,
+    signingIn,
+    signInMessage: signInError ? signInError.message : '',
+    signOut: exit,
   };
 }

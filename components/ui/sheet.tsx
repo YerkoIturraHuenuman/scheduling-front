@@ -3,31 +3,30 @@ import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface Props {
-  abierto: boolean;
-  onCerrar: () => void;
-  titulo: string;
-  descripcion?: string;
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
   children: ReactNode;
   pie?: ReactNode;
 }
 
-/** Panel lateral para tareas que necesitan foco sin sacar a la persona de la pantalla (ofertas, detalle). */
-export function Sheet({ abierto, onCerrar, titulo, descripcion, children, pie }: Props) {
+export function Sheet({ open, onClose, title, description, children, pie }: Props) {
   return (
-    <Dialog.Root open={abierto} onOpenChange={(o) => !o && onCerrar()}>
+    <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="sheet-overlay fixed inset-0 z-40 bg-brand-900/35" />
         <Dialog.Content
           className="sheet-content fixed inset-y-0 right-0 z-50 flex w-full max-w-[34rem] flex-col border-l border-line bg-surface shadow-pop focus:outline-none"
-          aria-describedby={descripcion ? undefined : undefined}
+          aria-describedby={description ? undefined : undefined}
         >
           <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
             <div className="min-w-0">
-              <Dialog.Title className="text-lg font-semibold text-ink">{titulo}</Dialog.Title>
-              {descripcion ? (
-                <Dialog.Description className="mt-0.5 text-sm text-ink-2">{descripcion}</Dialog.Description>
+              <Dialog.Title className="text-lg font-semibold text-ink">{title}</Dialog.Title>
+              {description ? (
+                <Dialog.Description className="mt-0.5 text-sm text-ink-2">{description}</Dialog.Description>
               ) : (
-                <Dialog.Description className="sr-only">{titulo}</Dialog.Description>
+                <Dialog.Description className="sr-only">{title}</Dialog.Description>
               )}
             </div>
             <Dialog.Close
