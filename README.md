@@ -34,12 +34,12 @@ Antes hay que levantar `scheduling-service`, `notifications-service` y `scheduli
 app/
   (schedule)/ (slots)/ (dashboard)/ (reminders)/   un módulo por área; sin cruzarse entre sí
     (pages)/<página>/page.tsx                      solo conecta una vista; sin lógica
-    (pages)/<página>/_components/ _hooks/ _constants/  presentación, estado y constantes de esa página
+    (pages)/<página>/_components/ _hooks/          presentación y estado de esa página
     _services/ _types/ _utils/ _constants/         llamadas al BFF, tipos, funciones puras y constantes del módulo
 components/ hooks/ services/ types/ utils/ constants/  lo compartido por 2+ módulos
 ```
 
-Reglas que se respetan: ningún `.tsx` tiene estado ni llama a servicios (lo hacen los hooks); `_services` solo tiene llamadas al BFF (sin lógica ni tipos); `_services` y `_utils` son TypeScript puro; no hay constantes al inicio de un archivo (viven en `constants/` o `_constants/`); los datos de prueba viven en `fixtures/` o `_fixtures/`.
+Reglas que se respetan: ningún `.tsx` tiene estado ni llama a servicios (lo hacen los hooks); `_services` solo tiene llamadas al BFF (sin lógica ni tipos); `_services` y `_utils` son TypeScript puro; no hay constantes al inicio de un archivo (viven en `constants/` o `_constants/` del módulo, nunca dentro de la página).
 
 ## Decisiones
 
