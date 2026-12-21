@@ -3,10 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { createSessionAction } from '@/actions/auth.actions';
+import { createSessionAction } from '@/services/auth/auth.actions';
 import { unwrap } from '@/utils/action-result';
 import { setUnauthorizedHandler } from '@/utils/auth-token';
-import { getAppContext } from '@/services/catalogs.service';
+import { getAppContext } from '@/services/catalogs/catalogs.service';
 import { withoutFictionalSuffix } from '@/utils/text';
 import { useSession } from './use-session';
 

@@ -2,14 +2,13 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { useAppContext } from '@/hooks/use-app-context';
 import { useNotify } from '@/hooks/use-notify';
 import { useServerNow } from '@/hooks/use-server-now';
 import { ApiError } from '@/services/http-client';
 import { type AppointmentStatus } from '@/utils/statuses';
 import { STATUS_LABEL } from '@/constants/statuses.constants';
 import { time } from '@/utils/dates';
-import { changeAppointmentStatusAction } from '../../../_actions/schedule.actions';
+import { changeAppointmentStatusAction } from '../../../_services/schedule/schedule.actions';
 import { getAuthToken } from '@/utils/auth-token';
 import { unwrap } from '@/utils/action-result';
 import type { ScheduleAppointment } from '../../../_types/schedule.types';
@@ -42,7 +41,6 @@ function dialog({ appointment, action }: Pending): Dialog {
 }
 
 export function useChangeStatus() {
-  const { user } = useAppContext();
   const now = useServerNow();
   const queryClient = useQueryClient();
   const notify = useNotify();
@@ -55,13 +53,13 @@ export function useChangeStatus() {
     mutationFn: async ({ appointment, action }: Pending) =>
       unwrap(await changeAppointmentStatusAction(getAuthToken(), appointment.id, action.status)),
     onMutate: ({ appointment }) => setAppointmentInProcess(appointment.id),
-    onSuccess: (result, { appointment }) => {
-      const nextStatus = result.appointment.status;
+    onSuccess: (actionResult, { appointment }) => {
+      const nextStatus = actionResult.appointment.status;
       if (nextStatus === 'cancelled') {
-        if (result.releasedSlot) {
-          notify.success(`Cita cancelada. Se liberó el cupo de las ${time(result.releasedSlot.startsAt)}.`, {
+        if (actionResult.releasedSlot) {
+          notify.success(`Cita cancelada. Se liberó el cupo de las ${time(actionResult.releasedSlot.startsAt)}.`, {
             description: 'Ya puedes ofrecérselo a la lista de espera.',
-            action: { label: 'Ofrecer cupo', href: `/slots?slot=${result.releasedSlot!.id}` },
+            action: { label: 'Ofrecer cupo', href: `/slots?slot=${actionResult.releasedSlot!.id}` },
             duration: 8000,
           });
         } else {
@@ -72,11 +70,11 @@ export function useChangeStatus() {
       }
       for (const query of queryClient.getQueryCache().findAll({ queryKey: ['schedule'] })) {
         const statusFilter = (query.queryKey[4] ?? null) as AppointmentStatus | null;
-        queryClient.setQueryData(query.queryKey, (old: unknown) =>
-          applyStatusToSchedulePages(old as SchedulePages | undefined, appointment.id, nextStatus, statusFilter),
+        queryClient.setQueryData(query.queryKey, (cachedData: unknown) =>
+          applyStatusToSchedulePages(cachedData as SchedulePages | undefined, appointment.id, nextStatus, statusFilter),
         );
       }
-      if (result.releasedSlot) void queryClient.invalidateQueries({ queryKey: ['schedule'] });
+      if (actionResult.releasedSlot) void queryClient.invalidateQueries({ queryKey: ['schedule'] });
       void queryClient.invalidateQueries({ queryKey: ['slots'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },

@@ -39,7 +39,7 @@ app/
 components/ hooks/ services/ types/ utils/ constants/  lo compartido por 2+ módulos
 ```
 
-Reglas que se respetan: ningún `.tsx` tiene estado ni llama a servicios (lo hacen los hooks); `_services` solo tiene llamadas al BFF (sin lógica ni tipos); `_services` y `_utils` son TypeScript puro; no hay constantes al inicio de un archivo (viven en `constants/` o `_constants/` del módulo, nunca dentro de la página).
+Reglas que se respetan: ningún `.tsx` tiene estado ni llama a servicios (lo hacen los hooks); `_services` tiene una carpeta por recurso con dos archivos: el `.service` (llamadas al BFF, sin lógica ni tipos) y el `.actions` (server actions que lo envuelven); `_services` y `_utils` son TypeScript puro; no hay constantes al inicio de un archivo (viven en `constants/` o `_constants/` del módulo, nunca dentro de la página).
 
 ## Decisiones
 

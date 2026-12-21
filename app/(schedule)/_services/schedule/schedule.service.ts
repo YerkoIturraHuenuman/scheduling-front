@@ -1,6 +1,6 @@
 import { http } from '@/services/http-client';
 import type { AppointmentStatus } from '@/utils/statuses';
-import type { DailySchedule, ScheduleQuery, StatusChange } from '../_types/schedule.types';
+import type { DailySchedule, ScheduleQuery, StatusChange } from '../../_types/schedule.types';
 
 export const getSchedule = (params: ScheduleQuery, signal?: AbortSignal) =>
   http<DailySchedule>('/schedule', {

@@ -1,7 +1,7 @@
 'use server';
 
 import { toResult } from '@/utils/action-result';
-import { generateReminders, sendReminder } from '../_services/reminders.service';
+import { generateReminders, sendReminder } from './reminders.service';
 
 export const generateRemindersAction = async (token: string | null, centerId: string, date: string) =>
   toResult(generateReminders(centerId, date, token));
