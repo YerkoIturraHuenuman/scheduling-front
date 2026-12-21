@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import { SEARCH_DELAY_MS } from '@/constants/search.constants';
 
-export function useSearch() {
-  const [text, setText] = useState('');
-  const [term, setTerm] = useState('');
+export function useSearch(initial = '') {
+  const [text, setText] = useState(initial);
+  const [term, setTerm] = useState(initial.trim());
 
   useEffect(() => {
     const id = setTimeout(() => setTerm(text.trim()), SEARCH_DELAY_MS);

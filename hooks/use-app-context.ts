@@ -36,7 +36,7 @@ export function useAppContext() {
   });
 
   const login = useMutation({
-    mutationFn: async ({ code }: { code: string }) => unwrap(await createSessionAction(code)),
+    mutationFn: async ({ code, captchaToken }: { code: string; captchaToken?: string }) => unwrap(await createSessionAction(code, captchaToken)),
     onSuccess: (session) => {
       queryClient.clear();
       signIn(session.token, session.user, session.expiresIn);
@@ -46,9 +46,13 @@ export function useAppContext() {
 
   const context = consultation.data;
   const users = context?.users ?? [];
-  const user = token ? (context ? users.find((u) => u.id === userId) : (profile ?? undefined)) : undefined;
-  const rawCenter = context?.centers.find((c) => c.id === user?.centerId);
-  const center = rawCenter ? { ...rawCenter, name: withoutFictionalSuffix(rawCenter.name) } : undefined;
+  const user = token ? (context ? users.find((staffMember) => staffMember.id === userId) : (profile ?? undefined)) : undefined;
+  const userCenter = context?.centers.find((center) => center.id === user?.centerId);
+  const center = userCenter ? { ...userCenter, name: withoutFictionalSuffix(userCenter.name) } : undefined;
+  const centerName = (id?: string) => {
+    const found = context?.centers.find((center) => center.id === id);
+    return found ? withoutFictionalSuffix(found.name) : undefined;
+  };
   const active = consultation;
 
   return {
@@ -57,6 +61,7 @@ export function useAppContext() {
     user,
     role: user?.role,
     center,
+    centerName,
     centerId: user?.centerId,
     today: context?.now.date,
     now: context?.now.now,
@@ -67,7 +72,7 @@ export function useAppContext() {
     signingIn: login.isPending,
     signInError: login.error,
     retry: () => void active.refetch(),
-    signIn: (code: string) => login.mutate({ code }),
+    signIn: (code: string, captchaToken?: string) => login.mutate({ code, captchaToken }),
     exit: () => {
       queryClient.clear();
       exit();

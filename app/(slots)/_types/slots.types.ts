@@ -41,6 +41,26 @@ export interface SlotCandidates {
 
 export type SlotStatusFilter = 'open' | 'recovered' | 'all';
 
+export type SlotOrder = 'asc' | 'desc';
+
+export interface SlotListFilters {
+  centerId: string;
+  status: SlotStatusFilter;
+  professionalId: string;
+  date: string;
+  hour: string;
+  order: SlotOrder;
+  page: number;
+}
+
+export interface SlotsPage {
+  items: Slot[];
+  total: number;
+  page: number;
+  pageSize: number;
+  professionals: Array<{ id: string; name: string }>;
+}
+
 export type RecordableResponse = Exclude<OfferResponse, 'pending'>;
 
 export interface Offer {
@@ -62,4 +82,13 @@ export interface RecordedResponse {
   noMoreCandidates: boolean;
   createdAppointment: { id: string } | null;
   slot: Slot;
+}
+
+export type Confirmation = { type: 'offer'; patientId: string } | { type: 'response'; offer: Offer; response: RecordableResponse };
+
+export interface ConfirmationDialog {
+  title: string;
+  description: string;
+  confirm: string;
+  danger: boolean;
 }

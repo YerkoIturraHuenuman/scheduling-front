@@ -28,16 +28,6 @@ export interface ScheduleRoom {
   appointments: ScheduleAppointment[];
 }
 
-export interface OpenSlot {
-  id: number;
-  appointmentId: string;
-  startsAt: string;
-  endsAt: string;
-  room: string;
-  professional: { id: string; name: string };
-  specialty: { code: number; name: string };
-}
-
 export interface ScheduleProfessional {
   id: string;
   name: string;
@@ -48,10 +38,11 @@ export interface DailySchedule {
   centerId: string;
   summary: { total: number; byStatus: Partial<Record<AppointmentStatus, number>> };
   rooms: ScheduleRoom[];
-  openSlots: OpenSlot[] | null;
+  openSlots: { total: number } | null;
   warnings: string[];
   nextCursor?: string | null;
-  professionals?: ScheduleProfessional[];
+  professionals: ScheduleProfessional[];
+  hours: number[];
 }
 
 export interface ScheduleQuery {
@@ -59,6 +50,8 @@ export interface ScheduleQuery {
   centerId: string;
   professionalId?: string;
   status?: AppointmentStatus;
+  riskOnly?: boolean;
+  hour?: string;
   cursor?: string;
   limit?: number;
 }
@@ -67,3 +60,9 @@ export interface StatusChange {
   appointment: { id: string; previousStatus: AppointmentStatus; status: AppointmentStatus; startsAt: string };
   releasedSlot: { id: number; appointmentId: string; centerId: string; specialtyCode: number; startsAt: string; endsAt: string; status: string } | null;
 }
+
+export interface TimedRoom extends ScheduleRoom {
+  rows: { appointment: ScheduleAppointment; timing: AppointmentTiming; canNoShow: boolean; canAttend: boolean }[];
+}
+
+export type AppointmentTiming = 'remind' | 'soon' | 'overdue' | null;

@@ -1,8 +1,21 @@
 import { http } from '@/services/http-client';
-import type { Slot, SlotCandidates, SlotStatusFilter, RecordableResponse, Offer, RecordedResponse } from '../../_types/slots.types';
+import type { SlotCandidates, SlotListFilters, SlotsPage, RecordableResponse, Offer, RecordedResponse } from '../../_types/slots.types';
+import { ALL_HOURS, ALL_PROFESSIONALS, SLOTS_PAGE_SIZE } from '../../_constants/slots.constants';
 
-export const listSlots = (centerId: string, status: SlotStatusFilter, signal?: AbortSignal) =>
-  http<Slot[]>('/slots', { query: { centerId, status: status === 'all' ? undefined : status }, signal });
+export const listSlots = (filters: SlotListFilters, signal?: AbortSignal) =>
+  http<SlotsPage>('/slots', {
+    query: {
+      centerId: filters.centerId,
+      status: filters.status === 'all' ? undefined : filters.status,
+      professionalId: filters.professionalId !== ALL_PROFESSIONALS ? filters.professionalId : undefined,
+      date: filters.date || undefined,
+      hour: filters.date && filters.hour !== ALL_HOURS ? filters.hour : undefined,
+      order: filters.order,
+      page: filters.page,
+      pageSize: SLOTS_PAGE_SIZE,
+    },
+    signal,
+  });
 
 export const getCandidates = (slotId: number, signal?: AbortSignal) =>
   http<SlotCandidates>(`/slots/${slotId}/candidates`, { query: { limit: 10 }, signal });

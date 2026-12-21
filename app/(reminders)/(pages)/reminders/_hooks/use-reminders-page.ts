@@ -1,32 +1,34 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useAppContext } from '@/hooks/use-app-context';
 import { useNotify } from '@/hooks/use-notify';
 import { useSearch } from '@/hooks/use-search';
 import { ApiError } from '@/services/http-client';
-import { shiftDays } from '@/utils/dates';
 import { generateRemindersAction, sendReminderAction } from '../../../_services/reminders/reminders.actions';
 import { listReminders } from '../../../_services/reminders/reminders.service';
 import { getAuthToken } from '@/utils/auth-token';
 import { unwrap } from '@/utils/action-result';
 import type { DeliveryFilter } from '../../../_types/reminders.types';
-import { totalPages } from '../../../_utils/reminders';
-import { PAGE_SIZE } from '../../../_constants/reminders.constants';
+import { totalPages, validDate, validFilter } from '../../../_utils/reminders';
+import { useRetained } from '@/hooks/use-retained';
+import { NO_MATCHES, NONE_PENDING, NONE_SENT, PAGE_SIZE } from '../../../_constants/reminders.constants';
 
 export function useRemindersPage() {
-  const { centerId, user, today } = useAppContext();
+  const { centerId, today } = useAppContext();
   const queryClient = useQueryClient();
   const notify = useNotify();
-  const [chosenDate, setChosenDate] = useState<string | null>(null);
-  const [filter, setFilter] = useState<DeliveryFilter>('pending');
+  const parameters = useSearchParams();
+  const [chosenDate, setChosenDate] = useState<string | null>(validDate(parameters.get('date')));
+  const [filter, setFilter] = useState<DeliveryFilter>(validFilter(parameters.get('filter')));
   const [page, setPage] = useState(1);
-  const search = useSearch();
+  const search = useSearch(parameters.get('search') ?? '');
   const [sendingId, setSendingId] = useState<number | null>(null);
   const [toSendId, setToSendId] = useState<number | null>(null);
 
-  const date = chosenDate ?? (today ? shiftDays(today, 1) : '');
+  const date = chosenDate ?? today ?? '';
   const key = ['reminders', centerId, date];
 
   const generate = useQuery({
@@ -42,17 +44,18 @@ export function useRemindersPage() {
     placeholderData: (previous) => previous,
   });
 
-  const messageError = (e: unknown) => notify.error(e instanceof ApiError ? e.message : 'No se pudo completar la acción. Intenta de nuevo.');
+  const messageError = (error: unknown) => notify.error(error instanceof ApiError ? error.message : 'No se pudo completar la acción. Intenta de nuevo.');
 
   const send = useMutation({
     mutationFn: async (id: number) => unwrap(await sendReminderAction(getAuthToken(), id)),
     onMutate: (id) => setSendingId(id),
-    onSuccess: (r) => {
-      notify.success(`Recordatorio enviado a ${r.patientId}.`);
+    onSuccess: (response, id) => {
+      const patientId = list.data?.items.find((reminder) => reminder.id === id)?.patientId;
+      notify.success(patientId ? `Recordatorio enviado a ${patientId}.` : 'Recordatorio enviado.');
       void queryClient.invalidateQueries({ queryKey: ['reminders'] });
     },
-    onError: (e) => {
-      messageError(e);
+    onError: (error) => {
+      messageError(error);
       void queryClient.invalidateQueries({ queryKey: ['reminders'] });
     },
     onSettled: () => {
@@ -61,25 +64,31 @@ export function useRemindersPage() {
     },
   });
 
-  const change = (f: string) => {
-    setFilter(f as DeliveryFilter);
+  const changeFilter = (nextFilter: string) => {
+    setFilter(nextFilter as DeliveryFilter);
     setPage(1);
   };
 
+  const toSend = toSendId === null ? null : (list.data?.items.find((reminder) => reminder.id === toSendId) ?? null);
+  const shownToSend = useRetained(toSend, toSend !== null);
+
   return {
+    emptyState: search.term !== '' ? NO_MATCHES : filter === 'sent' ? NONE_SENT : NONE_PENDING,
+    dialogDescription: `Se enviará el recordatorio a ${shownToSend?.patientId ?? 'el paciente'} y quedará marcado como enviado. No se puede deshacer.`,
+    sendingToSend: toSendId !== null && sendingId === toSendId,
     date,
-    changeDate: (f: string) => {
-      if (f) {
-        setChosenDate(f);
+    changeDate: (nextDate: string) => {
+      if (nextDate) {
+        setChosenDate(nextDate);
         setPage(1);
       }
     },
     filter,
-    changeFilter: change,
+    changeFilter: changeFilter,
     search: search.text,
     searching: search.term !== '',
-    changeSearch: (value: string) => {
-      search.change(value);
+    changeSearch: (searchText: string) => {
+      search.change(searchText);
       setPage(1);
     },
     data: list.data,
@@ -88,10 +97,10 @@ export function useRemindersPage() {
     retry: () => void (generate.error ? generate.refetch() : list.refetch()),
     page,
     pages: totalPages(list.data?.total ?? 0),
-    previous: () => setPage((p) => Math.max(1, p - 1)),
-    next: () => setPage((p) => p + 1),
+    previous: () => setPage((currentPage) => Math.max(1, currentPage - 1)),
+    next: () => setPage((currentPage) => currentPage + 1),
     send: (id: number) => setToSendId(id),
-    toSend: toSendId === null ? null : (list.data?.items.find((i) => i.id === toSendId) ?? null),
+    toSend,
     confirmSend: () => toSendId !== null && send.mutate(toSendId),
     cancelSend: () => setToSendId(null),
     isSending: (id: number) => sendingId === id,

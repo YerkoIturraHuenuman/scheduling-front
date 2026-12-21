@@ -17,3 +17,19 @@ export const SLOT_UNAVAILABLE_MESSAGE = 'Este cupo ya no se puede ofrecer: su ho
 export const PRIORITY_TONE: Record<string, Tone> = { High: 'brand', Medium: 'info', Low: 'neutral' };
 
 export const PRIORITY_LABEL: Record<string, string> = { High: 'Alta', Medium: 'Media', Low: 'Baja' };
+
+export const SLOTS_PAGE_SIZE = 12;
+
+export const ALL_PROFESSIONALS = 'all';
+
+export const ALL_HOURS = 'all';
+
+export const ORDER_OPTIONS = [
+  { value: 'asc', label: 'Día más cercano primero' },
+  { value: 'desc', label: 'Día más lejano primero' },
+];
+
+export const HOUR_OPTIONS = [
+  { value: ALL_HOURS, label: 'Todas las horas' },
+  ...Array.from({ length: 24 }, (unused, hourOfDay) => ({ value: String(hourOfDay), label: `${String(hourOfDay).padStart(2, '0')}:00` })),
+];
